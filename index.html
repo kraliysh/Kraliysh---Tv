@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#080c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kraliysh TV" />
+  <title>Kraliysh TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    @font-face {
+      font-family: 'K24';
+      src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'K24';
+      src: url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishLight-Light.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishLight-Light.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'K24';
+      src: url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishBold-Bold.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishBold-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-overlay: rgba(8, 12, 16, 0.80);
+      --bg-surface: rgba(16, 23, 31, 0.86);
+      --bg-elevated: rgba(25, 36, 48, 0.94);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.12);
+      --header-bg: rgba(8, 12, 16, 0.90);
+      --danger: #ef4444;
+      --gold: #febd11;
+    }
+
+    body.light-theme {
+      --bg-overlay: rgba(241, 245, 249, 0.82);
+      --bg-surface: rgba(255, 255, 255, 0.90);
+      --bg-elevated: rgba(226, 232, 240, 0.95);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border: rgba(15, 23, 42, 0.12);
+      --header-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'K24', Tahoma, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      color: var(--text-main);
+      padding-bottom: 92px;
+      min-height: 100vh;
+      line-height: 1.7;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .kurdistan-bg {
+      position: fixed;
+      inset: -24px;
+      z-index: -2;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600'%3E%3Crect width='900' height='200' y='0' fill='%23ED2939'/%3E%3Crect width='900' height='200' y='200' fill='%23FFFFFF'/%3E%3Crect width='900' height='200' y='400' fill='%23278E43'/%3E%3Cg transform='translate(450,300)' fill='%23FEBD11'%3E%3Ccircle r='72'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(17.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(34.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(51.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(68.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(85.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(102.85)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(120)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(137.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(154.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(171.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(188.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(205.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(222.85)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(240)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(257.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(274.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(291.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(308.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(325.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(342.85)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      filter: blur(20px);
+      transform: scale(1.06);
+    }
+
+    .kurdistan-tint {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-overlay);
+      transition: background 0.25s;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .kurdish-ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      z-index: 45;
+    }
+
+    .kurdish-ticker-wrap::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ed2939 0%, #ffffff 35%, #febd11 50%, #278e43 100%);
+      opacity: 0.85;
+    }
+
+    .kurdish-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerRtlLoop 24s linear infinite;
+    }
+
+    .ticker-segment {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .ticker-segment span.sun-sep {
+      color: var(--gold);
+      margin: 0 28px;
+      font-size: 0.9rem;
+    }
+
+    @keyframes tickerRtlLoop {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .sponsor-banner {
+      display: none;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      text-decoration: none;
+      color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .sponsor-banner.active { display: block; }
+
+    .sponsor-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .sponsor-banner img {
+      max-width: 100%;
+      max-height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin-bottom: 6px;
+    }
+
+    .sponsor-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
+    .sponsor-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    .search-box { display: none; margin-bottom: 14px; }
+    .search-box.active { display: block; }
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    /* Player */
+    .player-frame {
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    video, .embed-stream-frame {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border: none;
+    }
+
+    .embed-stream-frame {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(8, 12, 16, 0.88);
+      color: #f8fafc;
+      text-align: center;
+      padding: 20px;
+      z-index: 15;
+    }
+
+    .player-overlay.hidden { display: none; }
+
+    .screen-lock-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.15);
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+
+    .screen-lock-overlay.active { display: flex; }
+
+    .unlock-btn {
+      background: rgba(8, 12, 16, 0.9);
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .multiview-grid {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #000;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .multiview-grid.active { display: grid; }
+
+    .mv-slot {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .mv-slot select {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 10;
+      background: rgba(8, 12, 16, 0.9);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+    }
+
+    .control-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      padding: 14px;
+      border-radius: 16px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stream-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .live-badge {
+      background: rgba(239, 68, 68, 0.16);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--danger);
+      border-radius: 50%;
+    }
+
+    .servers-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .server-btn {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .server-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .control-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .control-actions-bottom {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .btn, .ctrl-select {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: 0.2s;
+      outline: none;
+      text-align: center;
+      text-align-last: center;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:hover, .ctrl-select:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #ffffff; border: none; }
+    .btn.danger { background: var(--danger); color: #ffffff; border: none; }
+
+    .timer-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+    }
+    .timer-badge.active { display: inline-block; }
+
+    .recent-box { margin-top: 16px; display: none; }
+    .recent-box.active { display: block; }
+    .recent-title { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; }
+    .recent-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .recent-row::-webkit-scrollbar { display: none; }
+
+    .recent-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 4px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    .section-header h2 { font-size: 1.05rem; font-weight: 700; }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 11px;
+    }
+
+    .channel-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .channel-card:hover { background: var(--bg-elevated); border-color: var(--accent); }
+    .channel-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .status-dot {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .fav-btn.active { color: #f59e0b; }
+
+    .ch-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      margin-bottom: 9px;
+      background: rgba(8, 12, 16, 0.65);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.88rem;
+      overflow: hidden;
+    }
+    .ch-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+
+    .ch-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ch-badge-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Real Live Matches Schedule */
+    .match-date-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .match-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .match-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .match-team-name {
+      flex: 1;
+      text-align: center;
+    }
+
+    .match-score-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .match-status-live {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    /* Comprehensive Quran, Adhkar, Prayer Times & Radio */
+    .islamic-subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .islamic-subtab {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .islamic-subtab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .islamic-pane { display: none; }
+    .islamic-pane.active { display: block; }
+
+    .audio-banner {
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .audio-banner audio {
+      width: 100%;
+      margin-top: 10px;
+      height: 40px;
+    }
+
+    .surah-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 9px;
+    }
+
+    .surah-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .surah-card:hover, .surah-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .surah-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tasbih-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .tasbih-counter-btn {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 4px solid rgba(255,255,255,0.2);
+      font-size: 1.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 12px auto;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .tasbih-counter-btn:active {
+      transform: scale(0.95);
+    }
+
+    .zikr-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .zikr-card.done {
+      border-color: var(--accent);
+      opacity: 0.72;
+    }
+
+    .zikr-arabic {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.9;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .zikr-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .zikr-count-pill {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .prayer-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .prayer-name {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .prayer-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .audio-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .audio-item {
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .audio-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Cinema Ad-Free */
+    .cinema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cinema-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .cinema-viewer {
+      width: 100%;
+      height: 72vh;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      position: relative;
+    }
+
+    .cinema-viewer iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Cards (About & Profile) */
+    .content-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      margin-bottom: 16px;
+    }
+
+    .content-card h2 { font-size: 1.12rem; font-weight: 700; margin-bottom: 12px; }
+
+    .about-centered {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .about-centered p {
+      max-width: 660px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.85;
+      margin-bottom: 12px;
+    }
+
+    .about-creator { font-size: 1rem; font-weight: 700; color: var(--text-main); margin: 6px 0 14px; }
+    .about-creator span { color: var(--accent); }
+
+    .about-contact-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 6px;
+    }
+
+    .phone-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-decoration: none;
+      width: 100%;
+      text-align: center;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      gap: 12px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--text-muted); }
+    .info-value { color: var(--text-main); font-weight: 700; text-align: left; }
+
+    .avatar-upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 1.8rem;
+      color: var(--text-muted);
+    }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.8rem; color: var(--text-muted); }
+
+    .theme-toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .theme-switch-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(8, 12, 16, 0.55);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    body.light-theme .field input,
+    body.light-theme .field select,
+    body.light-theme .field textarea {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: #10171f;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-card .field input,
+    .modal-card .field select,
+    .modal-card .field textarea {
+      background: #080c10;
+      color: #f8fafc;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .admin-tab {
+      background: #17212c;
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .admin-tab.active { background: #10b981; color: #fff; border-color: #10b981; }
+
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    .admin-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #080c10;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 9px 0;
+      z-index: 40;
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .nav-tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div class="kurdistan-bg" aria-hidden="true"></div>
+<div class="kurdistan-tint" aria-hidden="true"></div>
+
+<header>
+  <div class="brand-name" onclick="handleSecretAdminTap()">Kraliysh <span>TV</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleSearch()" title="گەڕان">🔍</button>
+    <button class="icon-btn" id="favFilterBtn" onclick="toggleFavFilter()" title="دڵخوازەکان">★</button>
+    <button class="icon-btn" onclick="shareApp()" title="هاوبەشیکردن">📤</button>
+    <button class="icon-btn" id="aboutTopBtn" onclick="switchPage('aboutPage', null)" title="دەربارە">ℹ️</button>
+  </div>
+</header>
+
+<div class="kurdish-ticker-wrap" aria-label="هەر کورد بووین و هەر کورد دەبین">
+  <div class="kurdish-ticker-track">
+    <div class="ticker-segment">
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+    </div>
+    <div class="ticker-segment" aria-hidden="true">
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- PAGE 1: LIVE TV -->
+  <section class="page-section active" id="tvPage">
+    <div class="search-box" id="searchBox">
+      <input type="text" id="searchInput" placeholder="ناوی کەناڵ بنووسە بۆ گەڕان..." oninput="renderChannels()" />
+    </div>
+
+    <div class="player-frame" id="singlePlayerBox">
+      <video id="mainVideo" controls playsinline autoplay></video>
+      <iframe id="ytPlayerFrame" class="embed-stream-frame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      <div class="player-overlay" id="playerStatus">
+        <p id="statusText">کەناڵێک لە خوارەوە هەڵبژێرە بۆ پەخشی ڕاستەوخۆ</p>
+        <div class="servers-bar" id="overlayServersBar"></div>
+      </div>
+      <div class="screen-lock-overlay" id="screenLockOverlay">
+        <button class="unlock-btn" onclick="toggleScreenLock(false)">🔓 کردنەوەی قوفڵ</button>
+      </div>
+    </div>
+
+    <div class="multiview-grid" id="multiviewBox">
+      <div class="mv-slot"><select onchange="playMultiSlot(0, this.value)" id="mvSel0"></select><video id="mvVid0" controls muted playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(1, this.value)" id="mvSel1"></select><video id="mvVid1" controls muted playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(2, this.value)" id="mvSel2"></select><video id="mvVid2" controls muted playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(3, this.value)" id="mvSel3"></select><video id="mvVid3" controls muted playsinline></video></div>
+    </div>
+
+    <div class="control-bar">
+      <div class="stream-info">
+        <span class="live-badge"><span class="live-dot"></span> ڕاستەوخۆ</span>
+        <span id="currentChannelTitle">Kraliysh TV</span>
+        <span class="timer-badge" id="sleepTimerBadge">⏱ 00:00</span>
+      </div>
+
+      <div class="servers-bar" id="serversBar"></div>
+
+      <div class="control-actions">
+        <button class="btn primary" onclick="toggleFullscreen()">پڕشاشە</button>
+        <button class="btn" onclick="toggleScreenLock(true)">🔒 قوفڵ</button>
+        <button class="btn" onclick="toggleMultiView()">٤ کەناڵ</button>
+      </div>
+
+      <div class="control-actions-bottom">
+        <select class="ctrl-select" id="qualitySelect" onchange="changeQuality(this.value)">
+          <option value="auto">کوالێتی: خۆکار</option>
+          <option value="1080">کوالێتی: 1080p</option>
+          <option value="720">کوالێتی: 720p</option>
+          <option value="480">کوالێتی: 480p</option>
+          <option value="360">کوالێتی: 360p</option>
+          <option value="240">کوالێتی: 240p</option>
+        </select>
+        <select class="ctrl-select" id="sleepSelect" onchange="setSleepTimer(this.value)">
+          <option value="0">خەوتن: ناچالاک</option>
+          <option value="15">خەوتن: ١٥ خولەک</option>
+          <option value="30">خەوتن: ٣٠ خولەک</option>
+          <option value="45">خەوتن: ٤٥ خولەک</option>
+          <option value="60">خەوتن: ٦٠ خولەک</option>
+        </select>
+      </div>
+    </div>
+
+    <a class="sponsor-banner" id="tvSponsorBanner" href="#" target="_blank" rel="noopener">
+      <span class="sponsor-tag">سپۆنسەر</span>
+      <img id="tvSponsorImg" src="" alt="" style="display:none;" />
+      <div class="sponsor-title" id="tvSponsorTitle"></div>
+      <div class="sponsor-sub" id="tvSponsorSub"></div>
+    </a>
+
+    <div class="recent-box" id="recentBox">
+      <div class="recent-title">دوایین بینراوەکان</div>
+      <div class="recent-row" id="recentRow"></div>
+    </div>
+
+    <div class="pills-row">
+      <button class="pill active" onclick="filterCategory('all', this)">هەمووی</button>
+      <button class="pill" onclick="filterCategory('kurdish', this)">کەناڵە کوردییەکان</button>
+      <button class="pill" onclick="filterCategory('sport', this)">وەرزش (عەرەبی و ئینگلیزی)</button>
+      <button class="pill" onclick="filterCategory('news', this)">هەواڵ</button>
+      <button class="pill" onclick="filterCategory('general', this)">دراما و گشتی</button>
+      <button class="pill" onclick="filterCategory('kids', this)">منداڵان</button>
+      <button class="pill" onclick="filterCategory('quran', this)">قورئان و ئایینی</button>
+    </div>
+
+    <div class="section-header">
+      <h2>کەناڵەکان (<span id="channelCount">0</span>)</h2>
+      <button class="btn" style="width:auto; padding:7px 14px;" onclick="fetchOnlinePlaylists(true)">نوێکردنەوەی پەخش</button>
+    </div>
+
+    <div class="channels-grid" id="channelsGrid"></div>
+  </section>
+
+  <!-- PAGE 2: REAL LIVE MATCHES -->
+  <section class="page-section" id="matchesPage">
+    <div class="section-header">
+      <h2>خشتەی یارییە ڕاستەقینەکان</h2>
+      <button class="btn" style="width:auto; padding:6px 12px;" onclick="fetchRealLiveMatches(selectedDayOffset)">نوێکردنەوە</button>
+    </div>
+
+    <div class="match-date-tabs">
+      <button class="pill" id="dayTabPrev" onclick="selectMatchDay(-1)">دوێنێ</button>
+      <button class="pill active" id="dayTabToday" onclick="selectMatchDay(0)">ئەمڕۆ</button>
+      <button class="pill" id="dayTabNext" onclick="selectMatchDay(1)">سبەی</button>
+    </div>
+
+    <a class="sponsor-banner" id="matchSponsorBanner" href="#" target="_blank" rel="noopener">
+      <span class="sponsor-tag">سپۆنسەر</span>
+      <img id="matchSponsorImg" src="" alt="" style="display:none;" />
+      <div class="sponsor-title" id="matchSponsorTitle"></div>
+      <div class="sponsor-sub" id="matchSponsorSub"></div>
+    </a>
+
+    <div id="matchesList"></div>
+  </section>
+
+  <!-- PAGE 3: COMPLETE HOLY QURAN, ADHKAR, PRAYER TIMES & RADIOS -->
+  <section class="page-section" id="audioPage">
+    <div class="section-header">
+      <h2>قورئانی پیرۆز، زیکرەکان و ڕادیۆ</h2>
+    </div>
+
+    <div class="audio-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">پەخشی دەنگی لە باکگراونددا کار دەکات</div>
+          <div id="currentAudioTitle" style="font-weight:700; font-size:0.98rem;">سورەتێک یان ڕادیۆیەک هەڵبژێرە</div>
+        </div>
+        <select class="ctrl-select" style="width:auto;" onchange="setSleepTimer(this.value)">
+          <option value="0">کاتژمێری خەوتن</option>
+          <option value="15">١٥ خولەک</option>
+          <option value="30">٣٠ خولەک</option>
+          <option value="60">٦٠ خولەک</option>
+        </select>
+      </div>
+      <audio id="bgAudioPlayer" controls playsinline></audio>
+    </div>
+
+    <div class="islamic-subtabs">
+      <button class="islamic-subtab active" onclick="switchIslamicTab('islamicTabQuran', this)">📖 قورئان (١١٤)</button>
+      <button class="islamic-subtab" onclick="switchIslamicTab('islamicTabAdhkar', this)">📿 زیکر و تەسبیح</button>
+      <button class="islamic-subtab" onclick="switchIslamicTab('islamicTabPrayer', this)">🕌 کاتەکانی بانگ</button>
+      <button class="islamic-subtab" onclick="switchIslamicTab('islamicTabRadio', this)">📻 پەخش و ڕادیۆ</button>
+    </div>
+
+    <!-- SUB-TAB 1: FULL 114 SURAHS OF QURAN -->
+    <div class="islamic-pane active" id="islamicTabQuran">
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field" style="margin:0;">
+          <label>قورئانخوێن هەڵبژێرە:</label>
+          <select id="reciterSelect" onchange="onReciterChange()">
+            <option value="https://server8.mp3quran.net/afs/">شێخ مەشاری ڕاشد العفاسی</option>
+            <option value="https://server12.mp3quran.net/maher/">شێخ ماهر المعیقلی</option>
+            <option value="https://server7.mp3quran.net/basit/">شێخ عبدالباسط عبدالصمد</option>
+            <option value="https://server7.mp3quran.net/s_gmd/">شێخ سعد الغامدی</option>
+            <option value="https://server11.mp3quran.net/yasser/">شێخ یاسر الدوسری</option>
+            <option value="https://server11.mp3quran.net/sds/">شێخ عبدالرحمن السدیس</option>
+            <option value="https://server7.mp3quran.net/shur/">شێخ سعود الشریم</option>
+            <option value="https://server8.mp3quran.net/frs_a/">شێخ فارس عباد</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>گەڕان بەدوای سورەتدا:</label>
+          <input type="text" id="surahSearchInput" placeholder="نموونە: البقرة، الكهف، يس، الملك..." oninput="renderSurahList()" />
+        </div>
+      </div>
+      <div class="surah-grid" id="surahListGrid"></div>
+    </div>
+
+    <!-- SUB-TAB 2: ADHKAR & ELECTRONIC TASBIH -->
+    <div class="islamic-pane" id="islamicTabAdhkar">
+      <div class="tasbih-box">
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:8px;">تەسبیحی ئەلیکترۆنی</div>
+        <select class="ctrl-select" id="tasbihZikrSelect" onchange="resetTasbih()" style="max-width:300px; margin:0 auto;">
+          <option value="سبحان الله">سبحان الله</option>
+          <option value="الحمد لله">الحمد لله</option>
+          <option value="لا إله إلا الله">لا إله إلا الله</option>
+          <option value="الله أكبر">الله أكبر</option>
+          <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
+          <option value="اللهم صل وسلم على نبينا محمد">اللهم صل وسلم على نبينا محمد</option>
+        </select>
+        <button class="tasbih-counter-btn" id="tasbihCountDisplay" onclick="incrementTasbih()">0</button>
+        <button class="btn" style="width:auto; padding:6px 16px; margin:0 auto;" onclick="resetTasbih()">سفرکردنەوەی ژمێرەر</button>
+      </div>
+
+      <div class="field">
+        <label>جۆری زیکرەکان هەڵبژێرە (کلیک لە هەر زیکرێک بکە بۆ ژماردنی):</label>
+        <select id="adhkarCategorySelect" onchange="renderAdhkarList()">
+          <option value="morning">زیکرەکانی بەیانیان</option>
+          <option value="evening">زیکرەکانی ئێواران</option>
+          <option value="prayer">زیکرەکانی دوای نوێژە فەرزەکان</option>
+          <option value="sleep">زیکرەکانی پێش خەوتن</option>
+          <option value="duas">دوعا و پاڕانەوە گرنگەکان</option>
+        </select>
+      </div>
+
+      <div id="adhkarCardsList"></div>
+    </div>
+
+    <!-- SUB-TAB 3: KURDISTAN PRAYER TIMES -->
+    <div class="islamic-pane" id="islamicTabPrayer">
+      <div class="content-card" style="padding:16px;">
+        <div class="field">
+          <label>شارەکەت هەڵبژێرە بۆ کاتەکانی بانگ:</label>
+          <select id="prayerCitySelect" onchange="loadKurdistanPrayerTimes()">
+            <option value="Sulaymaniyah">سلێمانی (Sulaymaniyah)</option>
+            <option value="Erbil">هەولێر (Erbil)</option>
+            <option value="Duhok">دهۆک (Duhok)</option>
+            <option value="Kirkuk">کەرکوک (Kirkuk)</option>
+            <option value="Halabja">هەڵەبجە (Halabja)</option>
+            <option value="Zakho">زاخۆ (Zakho)</option>
+          </select>
+        </div>
+        <div id="prayerHijriDate" style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-bottom:6px;"></div>
+        <div class="prayer-grid" id="prayerTimesGrid"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 4: LIVE MAKKAH, MADINAH & KURDISH RADIOS -->
+    <div class="islamic-pane" id="islamicTabRadio">
+      <div class="audio-list" id="audioStationsList"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: AD-FREE CINEMA -->
+  <section class="page-section" id="cinemaPage">
+    <div class="section-header">
+      <h2>سینەما و فیلمەکان (بێ ڕیکلام و پۆپ-ئەپ)</h2>
+      <button class="btn primary" style="width:auto; padding:6px 14px;" onclick="toggleCinemaFullscreen()">پڕشاشەی سینەما</button>
+    </div>
+
+    <div class="cinema-grid" id="cinemaSitesGrid"></div>
+
+    <div class="cinema-viewer" id="cinemaViewerBox">
+      <iframe
+        id="cinemaFrame"
+        src="https://kurdsubtitle.net"
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        referrerpolicy="no-referrer"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </section>
+
+  <!-- PAGE 5: PROFILE / ACCOUNT -->
+  <section class="page-section" id="profilePage">
+    <div class="theme-toggle-card">
+      <div>
+        <div style="font-weight:700; font-size:0.95rem;">ڕەنگی ڕووکاری بەرنامە</div>
+        <div id="themeModeLabel" style="font-size:0.8rem; color:var(--text-muted);">دۆخی تاریک چالاکە</div>
+      </div>
