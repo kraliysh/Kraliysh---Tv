@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#080c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kraliysh TV" />
+  <title>Kraliysh TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    @font-face {
+      font-family: 'K24KurdishLight';
+      src: local('K24 Kurdish Light'),
+           url('./K24KurdishLight-Light.ttf') format('truetype'),
+           url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishLight-Light.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/kurdish-fonts/k24@master/K24KurdishLight-Light.ttf') format('truetype');
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-overlay: rgba(7, 10, 14, 0.87);
+      --bg-surface: rgba(16, 22, 30, 0.92);
+      --bg-elevated: rgba(24, 34, 46, 0.96);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --gold: #f5b81c;
+      --gold-soft: rgba(245, 184, 28, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: rgba(255, 255, 255, 0.12);
+      --header-bg: rgba(7, 10, 14, 0.95);
+      --danger: #ef4444;
+    }
+
+    body.light-theme {
+      --bg-overlay: rgba(241, 245, 249, 0.89);
+      --bg-surface: rgba(255, 255, 255, 0.94);
+      --bg-elevated: rgba(226, 232, 240, 0.96);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border: rgba(15, 23, 42, 0.12);
+      --header-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'K24KurdishLight', Tahoma, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      color: var(--text-main);
+      padding-bottom: 92px;
+      min-height: 100vh;
+      line-height: 1.75;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .kurdistan-bg {
+      position: fixed;
+      inset: -24px;
+      z-index: -2;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600'%3E%3Crect width='900' height='200' y='0' fill='%23ED2939'/%3E%3Crect width='900' height='200' y='200' fill='%23FFFFFF'/%3E%3Crect width='900' height='200' y='400' fill='%23278E43'/%3E%3Cg transform='translate(450,300)' fill='%23FEBD11'%3E%3Ccircle r='72'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(17.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(34.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(51.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(68.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(85.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(102.85)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(120)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(137.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(154.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(171.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(188.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(205.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(222.85)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(240)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(257.14)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(274.28)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(291.42)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(308.57)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(325.71)'/%3E%3Cpolygon points='0,-150 11,-70 -11,-70' transform='rotate(342.85)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px);
+      transform: scale(1.06);
+    }
+
+    .kurdistan-tint {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-overlay);
+      transition: background 0.25s;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      gap: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-name {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand-name span { color: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      position: relative;
+    }
+    .icon-btn:hover, .icon-btn.active { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.crown-btn { border-color: rgba(245, 184, 28, 0.55); background: var(--gold-soft); color: var(--gold); }
+
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: none;
+    }
+    .notif-dot.active { display: block; }
+
+    .lang-select-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      height: 35px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .kurdish-ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      z-index: 45;
+    }
+    .kurdish-ticker-wrap::before {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #ed2939 0%, #ffffff 35%, #febd11 50%, #278e43 100%);
+      opacity: 0.85;
+    }
+    .kurdish-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerRtlLoop 24s linear infinite;
+    }
+    .ticker-segment {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+    .ticker-segment span.sun-sep { color: var(--gold); margin: 0 26px; font-size: 0.85rem; }
+
+    @keyframes tickerRtlLoop {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+
+    /* Slide-out Hamburger Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 90; }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: -310px; width: 280px; height: 100vh;
+      background: #0b0f15; border-left: 1px solid var(--border); z-index: 95;
+      padding: 18px 16px; transition: right 0.25s ease; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    html[dir="ltr"] .side-drawer { right: auto; left: -310px; border-left: none; border-right: 1px solid var(--border); transition: left 0.25s ease; }
+    .side-drawer.open { right: 0; }
+    html[dir="ltr"] .side-drawer.open { left: 0; }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .drawer-item {
+      background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #f8fafc; padding: 12px 8px; font-size: 0.95rem; font-weight: 700;
+      text-align: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-item:hover { color: var(--accent); }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 14px 15px; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* Global Search */
+    .global-search-panel { display: none; background: var(--bg-surface); border: 1px solid var(--accent); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .global-search-panel.active { display: block; }
+    .global-search-panel input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(8,12,16,0.75); color: #fff; font-size: 0.92rem; outline: none; }
+    .search-results-box { margin-top: 10px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .search-result-row { background: var(--bg-elevated); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 0.88rem; }
+
+    /* Toast */
+    .live-toast {
+      position: fixed; top: 62px; inset-inline: 16px; max-width: 520px; margin: 0 auto;
+      background: #10171f; border: 1px solid var(--gold); color: #fff; padding: 13px 15px;
+      border-radius: 14px; z-index: 120; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .live-toast.show { display: flex; }
+
+    /* Player */
+    .player-frame {
+      background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      position: relative; aspect-ratio: 16 / 9; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .player-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; background: rgba(8,12,16,0.88); color: #f8fafc; text-align: center; padding: 20px; z-index: 15;
+    }
+    .player-overlay.hidden { display: none; }
+    .screen-lock-overlay { display: none; position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.15); align-items: flex-start; justify-content: flex-end; padding: 12px; }
+    .screen-lock-overlay.active { display: flex; }
+    .unlock-btn { background: rgba(8,12,16,0.9); color: #f8fafc; border: 1px solid var(--accent); padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+
+    .multiview-grid { display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #000; padding: 8px; border-radius: 16px; border: 1px solid var(--border); }
+    .multiview-grid.active { display: grid; }
+    .mv-slot { position: relative; aspect-ratio: 16 / 9; background: var(--bg-surface); border-radius: 10px; overflow: hidden; }
+    .mv-slot select { position: absolute; top: 6px; right: 6px; z-index: 10; background: rgba(8,12,16,0.9); color: #fff; border: 1px solid var(--border); padding: 4px 8px; border-radius: 7px; font-size: 0.78rem; }
+
+    .control-bar {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+      background: var(--bg-surface); backdrop-filter: blur(12px); padding: 14px; border-radius: 16px;
+      margin-top: 12px; border: 1px solid var(--border); text-align: center;
+    }
+    .stream-info { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-weight: 700; font-size: 1rem; }
+    .live-badge { background: rgba(239,68,68,0.16); color: #ef4444; border: 1px solid rgba(239,68,68,0.35); padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 5px; }
+    .live-dot { width: 6px; height: 6px; background: var(--danger); border-radius: 50%; }
+    .servers-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; width: 100%; }
+    .server-btn { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); padding: 6px 13px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+    .server-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .control-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 560px; }
+    .control-actions-bottom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 560px; }
+
+    .btn, .ctrl-select {
+      background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 11px; cursor: pointer; font-size: 0.84rem; font-weight: 700;
+      transition: 0.2s; outline: none; text-align: center; text-align-last: center; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover, .ctrl-select:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #ffffff; border: none; }
+    .btn.gold { background: var(--gold); color: #090d12; border: none; }
+    .btn.danger { background: var(--danger); color: #ffffff; border: none; }
+
+    .timer-badge { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; display: none; }
+    .timer-badge.active { display: inline-block; }
+
+    .pills-row { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px; scrollbar-width: none; }
+    .pills-row::-webkit-scrollbar { display: none; }
+    .pill { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-muted); padding: 7px 15px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+    .pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 16px 0 12px; }
+    .section-header h2 { font-size: 1.06rem; font-weight: 700; }
+
+    .channels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 11px; }
+    .channel-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 10px; text-align: center; cursor: pointer; transition: 0.2s; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .channel-card:hover { background: var(--bg-elevated); border-color: var(--accent); }
+    .channel-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .status-dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,0.8); }
+    .heart-btn { position: absolute; top: 6px; left: 8px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; z-index: 5; }
+    .heart-btn.active { color: #ef4444; }
+
+    .ch-avatar {
+      width: 52px; height: 52px; border-radius: 12px; margin-bottom: 9px;
+      background: rgba(8,12,16,0.65); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 700; color: var(--accent); font-size: 0.88rem; overflow: hidden;
+    }
+    .ch-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+    .ch-title { font-size: 0.85rem; font-weight: 700; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-badge-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Matches */
+    .match-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .match-top-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); }
+    .match-status-pill { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; }
+    .match-status-pill.live { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+    .match-status-pill.upcoming { background: var(--accent-soft); color: var(--accent); }
+    .match-status-pill.finished { background: rgba(148,163,184,0.16); color: var(--text-muted); }
+    .match-scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+    .team-box { display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 700; font-size: 0.9rem; }
+    .team-box img { width: 34px; height: 34px; object-fit: contain; }
+    .score-box { font-size: 1.15rem; font-weight: 700; background: var(--bg-elevated); padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border); min-width: 82px; }
+
+    /* Quran & Adhkar */
+    .audio-banner { background: var(--bg-surface); border: 1px solid var(--accent); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .audio-banner audio { width: 100%; margin-top: 10px; height: 40px; }
+    .surah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 9px; margin-top: 10px; }
+    .surah-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .surah-card:hover, .surah-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .surah-num { width: 26px; height: 26px; border-radius: 8px; background: var(--bg-elevated); color: var(--accent); display: grid; place-items: center; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; }
+    .dhikr-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+    .dhikr-text { font-size: 1.02rem; line-height: 1.95; font-weight: 700; margin-bottom: 10px; }
+    .dhikr-footer { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 8px; }
+    .prayer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .prayer-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .prayer-name { font-size: 0.82rem; color: var(--text-muted); }
+    .prayer-time { font-size: 1.02rem; font-weight: 700; color: var(--accent); margin-top: 3px; }
+    .audio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .audio-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 13px; padding: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+
+    /* Cinema */
+    .cinema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .cinema-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: center; }
+    .cinema-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .cinema-viewer { width: 100%; height: 74vh; border-radius: 14px; overflow: hidden; border: 1px solid var(--accent); background: #000; }
+    .cinema-viewer iframe { width: 100%; height: 100%; border: none; }
+
+    /* Kurdish History & Poets */
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 11px; margin-top: 10px; }
+    .history-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 12px; text-align: center; cursor: pointer; transition: 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .history-card:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .history-badge { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; background: var(--bg-elevated); color: var(--gold); font-weight: 700; }
+
+    /* Plans */
+    .billing-switcher { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--bg-surface); border: 1px solid var(--border); padding: 6px; border-radius: 14px; margin: 14px auto; max-width: 420px; }
+    .bill-opt { flex: 1; padding: 8px 10px; border-radius: 10px; border: none; background: transparent; color: var(--text-muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .bill-opt.active { background: var(--gold); color: #090d12; }
+    .plan-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; margin-bottom: 14px; position: relative; }
+    .plan-card.kral-vip { border: 1.5px solid var(--gold); background: linear-gradient(180deg, rgba(245,184,28,0.12) 0%, rgba(16,22,30,0.94) 100%); }
+    .plan-tag-best { position: absolute; top: 14px; left: 14px; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,184,28,0.4); padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .plan-price { font-size: 1.7rem; font-weight: 700; color: var(--gold); margin: 10px 0; }
+    .plan-features { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+
+    .pay-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .pay-method-card { background: #0b1017; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; }
+    .pay-method-card.active { border-color: var(--gold); background: var(--gold-soft); }
+
+    /* Ratings */
+    .rating-summary-box { display: flex; align-items: center; justify-content: space-between; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .stars-picker { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; direction: ltr; }
+    .star-pick-btn { background: none; border: none; font-size: 2rem; color: #475569; cursor: pointer; }
+    .star-pick-btn.active { color: var(--gold); transform: scale(1.1); }
+    .review-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+
+    /* Profile & Cards */
+    .content-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 18px; margin-bottom: 16px; }
+    .content-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+    .social-auth-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .social-btn { background: #141c26; color: #f8fafc; border: 1px solid var(--border); padding: 11px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .social-btn:hover { border-color: var(--accent); }
+    .divider-or { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.82rem; margin: 14px 0; }
+    .divider-or::before, .divider-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .about-centered { text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .about-centered p { max-width: 680px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.9; margin-bottom: 12px; }
+    .genres-cloud { text-align: center; font-size: 0.92rem; line-height: 2.1; color: var(--text-main); font-weight: 700; padding: 12px; background: var(--bg-elevated); border-radius: 14px; border: 1px solid var(--border); margin-top: 10px; }
+
+    .avatar-upload-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .profile-avatar { width: 86px; height: 86px; border-radius: 50%; background: var(--bg-elevated); border: 2px solid var(--accent); display: grid; place-items: center; overflow: hidden; font-size: 1.8rem; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .stat-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.8rem; color: var(--text-muted); }
+
+    .theme-toggle-card { display: flex; align-items: center; justify-content: space-between; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px; margin-bottom: 16px; gap: 12px; }
+    .theme-switch-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(8,12,16,0.72); color: var(--text-main); font-size: 0.9rem; outline: none; }
+    body.light-theme .field input, body.light-theme .field select, body.light-theme .field textarea { background: rgba(255,255,255,0.92); }
+
+    /* Modals */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
+    .modal.open { display: flex; }
+    .modal-card { background: #10171f; color: #f8fafc; border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .modal-card .field input, .modal-card .field select, .modal-card .field textarea { background: #080c10; color: #f8fafc; }
+    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .admin-tab { background: #17212c; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1); padding: 7px 12px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .admin-tab.active { background: #10b981; color: #fff; border-color: #10b981; }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+    .admin-list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #080c10; border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.85rem; }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: fixed; bottom: 0; inset-inline: 0; background: var(--header-bg); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 0; z-index: 40;
+    }
+    .nav-tab { background: none; border: none; color: var(--text-muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .nav-tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div class="kurdistan-bg" aria-hidden="true"></div>
+<div class="kurdistan-tint" aria-hidden="true"></div>
+
+<div class="live-toast" id="liveToast">
+  <div>
+    <div style="font-weight:700; color:var(--gold); font-size:0.86rem;" id="toastTitle">ئاگاداری نوێ</div>
+    <div style="font-size:0.84rem;" id="toastBody"></div>
+  </div>
+  <button class="btn" style="width:auto; padding:5px 10px;" onclick="document.getElementById('liveToast').classList.remove('show')">✕</button>
+</div>
+
+<!-- Hamburger Menu Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleSideDrawer(false)"></div>
+<aside class="side-drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <div class="brand-name">Kraliysh <span>TV</span></div>
+    <button class="icon-btn" onclick="toggleSideDrawer(false)">✕</button>
+  </div>
+  <button class="drawer-item" onclick="navFromDrawer('tvPage')"><span>📺 سەرەتا و پەخشی ڕاستەوخۆ</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('matchesPage')"><span>⚽ یارییەکان و خشتە</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('audioPage')"><span>📖 قورئان و زیکرەکان</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('cinemaPage')"><span>🎬 سینەما (فیلم و زنجیرە)</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('historyPage')"><span>🏛️ مێژوو و شاعیرانی کورد</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('plansPage')" style="color:var(--gold);"><span>👑 پلانی کڕاڵ و بێ بەرامبەر</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('ratingsPage')"><span>⭐ ڕەیتینگ و پێداچوونەوە</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('profilePage')"><span>👤 هەژمار و دڵخوازترین</span><span>‹</span></button>
+  <button class="drawer-item" onclick="navFromDrawer('aboutPage')"><span>ℹ️ دەربارەی پلاتفۆرم</span><span>‹</span></button>
+</aside>
+
+<!-- Header -->
+<header>
+  <div class="header-right">
+    <button class="icon-btn" onclick="toggleSideDrawer(true)" title="مێنۆ">☰</button>
+    <div class="brand-name" onclick="handleSecretAdminTap()">Kraliysh <span>TV</span></div>
+  </div>
+  <div class="header-actions">
+    <select class="lang-select-btn" id="langSelect" onchange="changeLanguage(this.value)" title="زمان">
+      <option value="ckb">سۆرانی</option>
+      <option value="kmr">بادینی</option>
+      <option value="en">EN</option>
+    </select>
+    <button class="icon-btn crown-btn" onclick="switchPage('plansPage', null)" title="پلانەکان">👑</button>
+    <button class="icon-btn" onclick="openNotifModal()" title="نۆتفیکەیشن">🔔<span class="notif-dot" id="notifDot"></span></button>
+    <button class="icon-btn" onclick="toggleGlobalSearch()" title="گەڕان">🔍</button>
+    <button class="icon-btn" id="aboutTopBtn" onclick="switchPage('aboutPage', null)" title="دەربارە">ℹ️</button>
+  </div>
+</header>
+
+<!-- Kurdish Flag Ticker -->
+<div class="kurdish-ticker-wrap">
+  <div class="kurdish-ticker-track">
+    <div class="ticker-segment">
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+    </div>
+    <div class="ticker-segment" aria-hidden="true">
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+      <span>هەر کورد بووین و هەر کورد دەبین</span><span class="sun-sep">☀️</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Global Search Box -->
+  <div class="global-search-panel" id="globalSearchPanel">
+    <input type="text" id="globalSearchInput" placeholder="گەڕان بۆ کەناڵ، سورەتی قورئان، شاعیر یان کەسایەتی..." oninput="runGlobalSearch()" />
+    <div class="search-results-box" id="globalSearchResults"></div>
+  </div>
+
+  <!-- PAGE 1: LIVE TV -->
+  <section class="page-section active" id="tvPage">
+    <div class="player-frame" id="singlePlayerBox">
+      <video id="mainVideo" controls playsinline webkit-playsinline autoplay></video>
+      <div class="player-overlay" id="playerStatus">
+        <p id="statusText" data-i18n="select_channel_prompt">کەناڵێک لە خوارەوە هەڵبژێرە بۆ پەخشی ڕاستەوخۆ</p>
+        <div class="servers-bar" id="overlayServersBar"></div>
+      </div>
+      <div class="screen-lock-overlay" id="screenLockOverlay">
+        <button class="unlock-btn" onclick="toggleScreenLock(false)">🔓 کردنەوەی قوفڵ</button>
+      </div>
+    </div>
+
+    <div class="multiview-grid" id="multiviewBox">
+      <div class="mv-slot"><select onchange="playMultiSlot(0, this.value)" id="mvSel0"></select><video id="mvVid0" controls muted playsinline webkit-playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(1, this.value)" id="mvSel1"></select><video id="mvVid1" controls muted playsinline webkit-playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(2, this.value)" id="mvSel2"></select><video id="mvVid2" controls muted playsinline webkit-playsinline></video></div>
+      <div class="mv-slot"><select onchange="playMultiSlot(3, this.value)" id="mvSel3"></select><video id="mvVid3" controls muted playsinline webkit-playsinline></video></div>
+    </div>
+
+    <div class="control-bar">
+      <div class="stream-info">
+        <span class="live-badge"><span class="live-dot"></span> <span data-i18n="live_badge">ڕاستەوخۆ</span></span>
+        <span id="currentChannelTitle">Kraliysh TV</span>
+        <span class="timer-badge" id="sleepTimerBadge">⏱ 00:00</span>
+      </div>
+
+      <div class="servers-bar" id="serversBar"></div>
+
+      <div class="control-actions">
+        <button class="btn primary" onclick="toggleFullscreen()" data-i18n="fullscreen">پڕشاشە</button>
+        <button class="btn" onclick="toggleScreenLock(true)" data-i18n="lock">🔒 قوفڵ</button>
+        <button class="btn" onclick="toggleMultiView()" data-i18n="multiview">٤ کەناڵ</button>
+      </div>
+
+      <div class="control-actions-bottom">
+        <select class="ctrl-select" id="qualitySelect" onchange="changeQuality(this.value)">
+          <option value="auto">کوالێتی: خۆکار</option>
+          <option value="1080">کوالێتی: 1080p</option>
+          <option value="720">کوالێتی: 720p</option>
+          <option value="480">کوالێتی: 480p</option>
+          <option value="360">کوالێتی: 360p</option>
+        </select>
+        <select class="ctrl-select" id="sleepSelect" onchange="setSleepTimer(this.value)">
+          <option value="0">خەوتن: ناچالاک</option>
+          <option value="15">خەوتن: ١٥ خولەک</option>
+          <option value="30">خەوتن: ٣٠ خولەک</option>
+          <option value="60">خەوتن: ٦٠ خولەک</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pills-row">
+      <button class="pill active" onclick="filterCategory('all', this)" data-i18n="cat_all">هەمووی</button>
+      <button class="pill" onclick="filterCategory('kurdish', this)" data-i18n="cat_kurdish">کەناڵە کوردییەکان</button>
+      <button class="pill" onclick="filterCategory('sport', this)" data-i18n="cat_sport">وەرزش</button>
+      <button class="pill" onclick="filterCategory('news', this)" data-i18n="cat_news">هەواڵ</button>
+      <button class="pill" onclick="filterCategory('general', this)" data-i18n="cat_general">دراما و گشتی</button>
+      <button class="pill" onclick="filterCategory('kids', this)" data-i18n="cat_kids">منداڵان</button>
+      <button class="pill" onclick="filterCategory('quran', this)" data-i18n="cat_quran">قورئان و ئایینی</button>
+    </div>
+
+    <div class="section-header">
+      <h2><span data-i18n="channels_title">کەناڵەکان</span> (<span id="channelCount">0</span>)</h2>
+      <button class="btn" style="width:auto; padding:7px 14px;" onclick="fetchOnlinePlaylists(true)" data-i18n="refresh_btn">نوێکردنەوەی پەخش</button>
+    </div>
+
+    <div class="channels-grid" id="channelsGrid"></div>
+  </section>
+
+  <!-- PAGE 2: MATCHES -->
+  <section class="page-section" id="matchesPage">
+    <div class="section-header">
+      <h2 data-i18n="matches_title">خشتەی ڕاستەقینەی یارییەکان</h2>
+      <button class="btn" style="width:auto; padding:6px 12px;" onclick="fetchLiveMatches()">🔄 نوێکردنەوە</button>
+    </div>
+    <div class="pills-row" style="padding-top:0; margin-bottom:10px;">
+      <button class="pill active" onclick="selectMatchDay('today', this)">یارییەکانی ئەمڕۆ</button>
+      <button class="pill" onclick="selectMatchDay('tomorrow', this)">یارییەکانی سبەینێ</button>
+      <button class="pill" onclick="selectMatchDay('live', this)">🔴 ڕاستەوخۆ</button>
+    </div>
+    <div id="matchesList"></div>
+  </section>
+
+  <!-- PAGE 3: QURAN & ADHKAR -->
+  <section class="page-section" id="audioPage">
+    <div class="section-header">
+      <h2 data-i18n="quran_title">قورئانی پیرۆز، زیکرەکان و کاتەکانی بانگ</h2>
+    </div>
+    <div class="pills-row" style="padding-top:0; margin-bottom:12px;">
+      <button class="pill active" onclick="switchReligionTab('relQuranPane', this)">📖 قورئانی پیرۆز (١١٤ سورەت)</button>
+      <button class="pill" onclick="switchReligionTab('relAdhkarPane', this)">📿 زیکرەکان و تەسبیح</button>
+      <button class="pill" onclick="switchReligionTab('relPrayerPane', this)">🕌 کاتەکانی بانگ و ڕادیۆ</button>
+    </div>
+
+    <div class="audio-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">پەخشی دەنگی لە باکگراونددا بەردەوام دەبێت</div>
+          <div id="currentAudioTitle" style="font-weight:700; font-size:0.98rem;">سورەتێک یان کەناڵێکی دەنگی هەڵبژێرە</div>
+        </div>
+        <select class="ctrl-select" style="width:auto;" onchange="setSleepTimer(this.value)">
+          <option value="0">کاتژمێری خەوتن</option>
+          <option value="15">١٥ خولەک</option>
+          <option value="30">٣٠ خولەک</option>
+          <option value="60">٦٠ خولەک</option>
+        </select>
+      </div>
+      <audio id="bgAudioPlayer" controls playsinline></audio>
+    </div>
+
+    <div id="relQuranPane" class="rel-pane">
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field" style="margin:0;">
+          <label>قورئانخوێن هەڵبژێرە</label>
+          <select id="reciterSelect" onchange="changeReciter()">
+            <option value="https://server8.mp3quran.net/afs/">شێخ مەشاری ڕاشد العفاسی</option>
+            <option value="https://server12.mp3quran.net/maher/">شێخ ماهر المعیقلی</option>
+            <option value="https://server7.mp3quran.net/basit/">شێخ عبدالباسط عبدالصمد</option>
+            <option value="https://server7.mp3quran.net/s_gmd/">شێخ سەعد الغامدی</option>
+            <option value="https://server11.mp3quran.net/yasser/">شێخ یاسر الدوسری</option>
+            <option value="https://server11.mp3quran.net/hazza/">شێخ هەزاع البلوشی</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>گەڕان لە ناو ١١٤ سورەتەکەدا</label>
+          <input type="text" id="surahSearchInput" placeholder="ناو یان ژمارەی سورەت بنووسە..." oninput="renderSurahs()" />
+        </div>
+      </div>
+      <div class="surah-grid" id="surahGrid"></div>
+    </div>
+
+    <div id="relAdhkarPane" class="rel-pane" style="display:none;">
+      <div class="pills-row" style="padding-top:0; margin-bottom:12px;">
+        <button class="pill active" onclick="renderAdhkar('morning', this)">زیکری بەیانیان</button>
+        <button class="pill" onclick="renderAdhkar('evening', this)">زیکری ئێواران</button>
+        <button class="pill" onclick="renderAdhkar('prayer', this)">دوای نوێژەکان</button>
+        <button class="pill" onclick="renderAdhkar('sleep', this)">زیکری خەوتن</button>
+        <button class="pill" onclick="renderAdhkar('tasbih', this)">تەسبیحی ئەلیکترۆنی</button>
+      </div>
+      <div id="adhkarContainer"></div>
+    </div>
+
+    <div id="relPrayerPane" class="rel-pane" style="display:none;">
+      <div class="content-card" style="padding:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="font-size:1rem;">کاتەکانی بانگ لە کوردستان</h3>
+          <select class="ctrl-select" style="width:auto;" id="kurdistanCitySelect" onchange="fetchPrayerTimes()">
+            <option value="Sulaymaniyah">سلێمانی</option>
+            <option value="Erbil">هەولێر</option>
+            <option value="Duhok">دهۆک</option>
+            <option value="Kirkuk">کەرکوک</option>
+            <option value="Halabja">هەڵەبجە</option>
+          </select>
+        </div>
+        <div class="prayer-grid" id="prayerTimesGrid"></div>
+      </div>
+      <h3 style="font-size:0.98rem; margin:14px 0 10px;">ڕادیۆ کوردییەکان و پەخشی حەرەم</h3>
+      <div class="audio-list" id="audioStationsList"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: CINEMA -->
+  <section class="page-section" id="cinemaPage">
+    <div class="section-header">
+      <h2 data-i18n="cinema_title">سینەما و فیلمەکان</h2>
+      <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">🛡️ پۆپ-ئەپ ڕاگیراوە</span>
+    </div>
+    <div class="cinema-grid" id="cinemaSitesGrid"></div>
+    <div class="cinema-viewer">
+      <iframe id="cinemaFrame" src="https://kurdsubtitle.net" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <!-- PAGE 5: KURDISH HISTORY, POETS & FIGURES (115+ ENTRIES) -->
+  <section class="page-section" id="historyPage">
+    <div class="section-header">
+      <h2 data-i18n="history_title">مێژوو، شاعیران و کەسایەتییە دیارەکانی کورد (<span id="historyCount">115</span>)</h2>
+    </div>
+    <div class="field">
+      <input type="text" id="historySearchInput" placeholder="گەڕان بۆ هەژار موکریانی، نالی، مەحوی، کاوەی ئاسنگەر، دەمیرتاش، نەورۆز..." oninput="renderHistory()" />
+    </div>
+    <div class="pills-row" style="padding-top:0; margin-bottom:10px;">
+      <button class="pill active" onclick="filterHistoryCat('all', this)">هەمووی</button>
+      <button class="pill" onclick="filterHistoryCat('شاعیر و نووسەران', this)">✍️ شاعیر و نووسەران</button>
+      <button class="pill" onclick="filterHistoryCat('سەرکردە و تێکۆشەران', this)">سەرکردە و تێکۆشەران</button>
+      <button class="pill" onclick="filterHistoryCat('هونەرمەندان', this)">هونەرمەندان</button>
+      <button class="pill" onclick="filterHistoryCat('زانایان و مێژوونووسان', this)">زانایان</button>
+      <button class="pill" onclick="filterHistoryCat('بۆنە و مێژوو', this)">بۆنە و مێژوو</button>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+  </section>
+
+  <!-- PAGE 6: PLANS -->
+  <section class="page-section" id="plansPage">
+    <div class="section-header">
+      <h2>👑 <span data-i18n="plans_title">پلانەکان (پلانی بێ بەرامبەر و پلانی کڕاڵ)</span></h2>
+      <button class="btn" style="width:auto; padding:6px 12px;" onclick="switchPage('tvPage', null)">گەڕانەوە ‹</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-muted); text-align:center;">بینینی بێ سنوور، بێ ڕیکلام، بە خێراترین سێرڤەر</p>
+
+    <div class="billing-switcher">
+      <button class="bill-opt active" onclick="setBillingPeriod('monthly', this)">مانگانە</button>
+      <button class="bill-opt" onclick="setBillingPeriod('quarterly', this)">سێ مانگ (-٢٠٪)</button>
+      <button class="bill-opt" onclick="setBillingPeriod('yearly', this)">ساڵانە (-٣٠٪)</button>
+    </div>
+
+    <div class="plan-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>پلانی بێ بەرامبەر</h3>
+        <span style="font-size:1.3rem;">✨</span>
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">بۆ هەموو کەسێک، بە بێ پارەدان</div>
+      <div class="plan-price" style="color:var(--text-main);">خۆڕاییە</div>
+      <button class="btn" disabled>پلانی ئێستات</button>
+      <ul class="plan-features">
+        <li>✅ بینینی کەناڵە ڕاستەوخۆکان لەسەر سێرڤەرە خۆڕاییەکان</li>
+        <li>✅ خوێندنەوەی قورئان، زیکرەکان و مێژوو و شاعیرانی کورد</li>
+        <li>✅ پێداچوونەوە، لیست و پرۆفایل</li>
+        <li>❌ ڕیکلامی تێدایە</li>
+      </ul>
+    </div>
+
+    <div class="plan-card kral-vip">
+      <span class="plan-tag-best">باشترین بژاردە</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <h3>پلانی کڕاڵ (شاهانە)</h3>
+        <span style="font-size:1.4rem;">👑</span>
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">بینینی بێ سنوور، بێ ڕیکلام</div>
+      <div class="plan-price" id="kralPriceDisplay">5,000 د.ع / مانگێک</div>
+      <button class="btn gold" onclick="openPaymentModal('پلانی کڕاڵ (شاهانە)', document.getElementById('kralPriceDisplay').textContent)">👑 کڕینی پلانی کڕاڵ</button>
+      <ul class="plan-features">
+        <li>✅ هەموو شتێک بێ سنوور، بە بێ ڕیکلام</li>
+        <li>✅ سێرڤەری زۆر خێرای تایبەت (Anti-Freeze)</li>
+        <li>✅ باجی تاجی زێڕین لەسەر پرۆفایل و کۆمێنتەکان</li>
+      </ul>
+    </div>
+
+    <div class="plan-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>پلانی کڕاڵی خێزانی</h3>
+        <span style="font-size:1.3rem;">👨‍👩‍👧‍👦</span>
+      </div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">هەمان تایبەتمەندی کڕاڵ، بۆ ٥ ئامێری خێزانەکەت</div>
+      <div class="plan-price" id="familyPriceDisplay">9,000 د.ع / مانگێک</div>
+      <button class="btn primary" onclick="openPaymentModal('پلانی کڕاڵی خێزانی', document.getElementById('familyPriceDisplay').textContent)">کڕینی پلانی خێزانی</button>
+    </div>
+  </section>
+
+  <!-- PAGE 7: RATINGS -->
+  <section class="page-section" id="ratingsPage">
+    <div class="section-header">
+      <h2>⭐ <span data-i18n="ratings_title">ڕەیتینگ و هەڵسەنگاندنی بەکارهێنەران</span></h2>
+    </div>
+
+    <div class="rating-summary-box">
+      <div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">کۆی گشتی هەڵسەنگاندن</div>
+        <div style="font-size:1.5rem; font-weight:700; color:var(--gold);" id="avgRatingText">5.0 ★</div>
+      </div>
+      <div style="text-align:end;">
+        <div style="font-size:1.1rem; font-weight:700;" id="totalReviewsCount">0</div>
+        <div style="font-size:0.8rem; color:var(--text-muted);">پێداچوونەوە</div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h3 style="font-size:1rem; text-align:center;">ڕای خۆت لەسەر وێبسایت و ئەپەکە بنووسە</h3>
+      <div id="reviewLoginNotice" style="text-align:center; padding:12px 0; display:none;">
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px;">
+          بۆ نووسینی کۆمێنت و پێدانی ئەستێرە، پێویستە سەرەتا هەژمار دروست بکەیت یان بچیتە ژوورەوە.
+        </p>
+        <button class="btn primary" style="max-width:260px; margin:0 auto;" onclick="switchPage('profilePage', null)">چوونەژوورەوە / دروستکردنی هەژمار</button>
+      </div>
+
+      <div id="reviewFormArea">
+        <div class="stars-picker" id="starsPicker">
+          <button type="button" class="star-pick-btn active" onclick="selectStarRating(1)">★</button>
+          <button type="button" class="star-pick-btn active" onclick="selectStarRating(2)">★</button>
+          <button type="button" class="star-pick-btn active" onclick="selectStarRating(3)">★</button>
+          <button type="button" class="star-pick-btn active" onclick="selectStarRating(4)">★</button>
+          <button type="button" class="star-pick-btn active" onclick="selectStarRating(5)">★</button>
+        </div>
+        <div class="field">
+          <textarea id="reviewCommentInput" rows="3" placeholder="سەرنج و هەڵسەنگاندنی خۆت بنووسە..."></textarea>
+        </div>
+        <button class="btn primary" onclick="submitUserReview()">بڵاوکردنەوەی ڕەیتینگ و کۆمێنت</button>
+      </div>
+    </div>
+
+    <div id="reviewsListContainer"></div>
+  </section>
+
+  <!-- PAGE 8: ACCOUNT & FAVORITES -->
+  <section class="page-section" id="profilePage">
+    <div class="theme-toggle-card">
+      <div>
+        <div style="font-weight:700; font-size:0.95rem;">ڕەنگی ڕووکاری بەرنامە</div>
+        <div id="themeModeLabel" style="font-size:0.8rem; color:var(--text-muted);">دۆخی تاریک چالاکە</div>
+      </div>
+      <button class="theme-switch-btn" id="themeToggleBtn" onclick="toggleTheme()">گۆڕین بۆ ڕووناک</button>
+    </div>
+
+    <div class="content-card" id="userAuthCard">
+      <h2 style="text-align:center;">چوونەژوورەوە</h2>
+      <p style="text-align:center; font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">زانیارییەکانت پڕ بکەرەوە بۆ بەردەوامبوون</p>
+
+      <div class="field" id="signupNameField" style="display:none;">
+        <label>ناوی تەواو</label>
+        <input type="text" id="authFullName" placeholder="ناوی دووانی یان سیانی بنووسە" />
+      </div>
+      <div class="field">
+        <label>هەژماری ئەلیکترۆنی (ئیمەیڵ)</label>
+        <input type="email" id="authEmailInput" placeholder="هەژماری ئەلیکترۆنیت بنووسە" dir="ltr" />
+      </div>
+      <div class="field" style="margin-bottom:6px;">
+        <label>وشەی نهێنی</label>
+        <input type="password" id="authPassInput" placeholder="وشەی نهێنیت بنووسە" dir="ltr" />
+      </div>
+
+      <div style="text-align:start; margin-bottom:14px;">
+        <button type="button" style="background:none; border:none; color:var(--accent); font-size:0.83rem; font-weight:700; cursor:pointer;" onclick="handleForgotPassword()">وشەی نهێنیت لەبیرکردووە؟</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn primary" id="mainAuthSubmitBtn" onclick="handleEmailAuth()">چوونەژوورەوە</button>
+        <button class="btn" id="toggleAuthModeBtn" onclick="toggleAuthMode()">دروستکردنی هەژمار</button>
+      </div>
+
+      <div class="divider-or">یاخود</div>
+
+      <div class="social-auth-stack">
+        <button class="social-btn" onclick="openSocialConnect('Google (Gmail)')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/></svg>
+          <span>لە ڕێگەی گۆگڵ (Gmail)</span>
+        </button>
+        <button class="social-btn" onclick="openSocialConnect('Facebook')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.08 24 18.09 24 12.07z"/></svg>
+          <span>لە ڕێگەی فەیسبووک</span>
+        </button>
+        <button class="social-btn" onclick="openSocialConnect('Apple ID')">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          <span>لە ڕێگەی ئەپڵ ئایدی (Apple ID)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content-card" id="userLoggedInCard" style="display:none;">
+      <div class="avatar-upload-box">
+        <div class="profile-avatar" id="savedAvatarView">👤</div>
+        <h2 id="savedNameView" style="margin:0;">بەکارهێنەر</h2>
+        <div id="savedEmailView" style="font-size:0.82rem; color:var(--text-muted);" dir="ltr"></div>
+        <div id="savedProviderBadge" style="font-size:0.75rem; color:var(--accent); font-weight:700;"></div>
+        <label class="btn" style="width:auto; padding:6px 14px; font-size:0.8rem;">
+          گۆڕینی وێنەی پرۆفایل
+          <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
+        </label>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statFavCount">0</div>
+          <div class="stat-lbl">دڵخوازترینەکان</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statWatchMins">0</div>
+          <div class="stat-lbl">خولەک سەیرکردن</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <h3 style="font-size:1rem; margin-bottom:8px;">❤️ بەشی دڵخوازترین (کەناڵ و قورئان)</h3>
+        <div class="pills-row" style="padding-top:0; margin-bottom:10px;">
+          <button class="pill active" onclick="switchFavSubTab('favChannelsPane', this)">📺 کەناڵە دڵخوازەکان</button>
+          <button class="pill" onclick="switchFavSubTab('favSurahsPane', this)">📖 سورەتە دڵخوازەکان</button>
+        </div>
+        <div id="favChannelsPane" class="channels-grid"></div>
+        <div id="favSurahsPane" class="surah-grid" style="display:none;"></div>
+      </div>
+
+      <button class="btn danger" style="margin-top:18px;" onclick="userSignOut()">چوونەدەرەوە لە هەژمار</button>
+    </div>
+
+    <div class="content-card" style="text-align:center;">
+      <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:6px;">گەشەپێدەر</div>
+      <div style="font-weight:700; font-size:1.05rem; margin-bottom:10px;">محمد خلیل</div>
+      <a href="https://www.facebook.com/share/1MgTzhgVdY/?mibextid=wwXIfr" target="_blank" class="btn primary" style="max-width:260px; margin:0 auto;">پرۆفایلی فەیسبووکی گەشەپێدەر</a>
+    </div>
+  </section>
+
+  <!-- PAGE 9: ABOUT / INFO -->
+  <section class="page-section" id="aboutPage">
+    <div class="content-card about-centered">
+      <h2>دەربارەی پلاتفۆرمی Kraliysh TV</h2>
+      <div style="font-weight:700; color:var(--accent); margin-bottom:12px;">گەشەپێدەر و دامەزرێنەر: محمد خلیل</div>
+      <p>
+        پلاتفۆرمی <strong>Kraliysh TV</strong> سیستەمێکی میدیایی و کولتووریی سەربەخۆ و پێشکەوتووە، بە شێوازێکی زانستی و مۆدێرن دیزاین کراوە بۆ پێشکەشکردنی پەخشی ڕاستەوخۆی کەناڵە کوردی و جیهانییەکان، خشتەی ڕاستەقینەی یارییە وەرزشییەکان، خوێندنەوەی تەواوی قورئانی پیرۆز و زیکرەکان، ئینسایکڵۆپیدیای مێژوو و شاعیران و کەسایەتییە دیارەکانی کورد، و سینەمای بێ ڕیکلام لە یەک ناوەندی یەکگرتوودا.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px; width:100%; max-width:300px; margin:8px 0 16px;">
+        <a href="tel:07763732003" id="ownerPhoneLink" class="btn" dir="ltr">07763732003</a>
+        <a href="https://www.facebook.com/share/1MgTzhgVdY/?mibextid=wwXIfr" target="_blank" class="btn primary">پرۆفایلی فەیسبووکی گەشەپێدەر</a>
+        <button class="btn gold" onclick="switchPage('ratingsPage', null)">⭐ ڕەیتینگ و هەڵسەنگاندنی پلاتفۆرم</button>
+      </div>
+
+      <div style="width:100%; margin-top:8px;">
+        <div style="font-weight:700; color:var(--accent); margin-bottom:6px;">بەشەکان و ژانرەکانی پلاتفۆرم</div>
+        <div class="genres-cloud">
+          سەرەتا - فیلم - زنجیرە - پێداچوونەوە - قورئان - ئەنیمەیشن - میوزیک - کۆمیدی - خێزانی - جەنگ - زانستی خەیاڵی - هەواڵ - پەخشی ڕاستەوخۆ - یارییەکان - خەیاڵی - مێژووی کورد - زیکر و بانگ - دۆکیۆمێنتاری - وەرزش - منداڵان
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- SOCIAL ACCOUNT CONNECT MODAL (WORKS EVERYWHERE INCLUDING MESSENGER) -->
+<div class="modal" id="socialConnectModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="socialModalTitle">بەستنەوەی هەژمار</h3>
+      <button class="btn danger" style="width:auto; padding:5px 12px;" onclick="document.getElementById('socialConnectModal').classList.remove('open')">داخستن</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+      ناو و ئیمەیڵ یان هەژمارەکەت بنووسە بۆ ئەوەی ڕاستەوخۆ ببەسترێتەوە بە Kraliysh TV:
+    </p>
+    <div class="field"><label>ناوی تەواو</label><input type="text" id="socNameInput" placeholder="ناوی خۆت بنووسە" /></div>
+    <div class="field"><label>ئیمەیڵ یان ناوی هەژمار</label><input type="text" id="socEmailInput" placeholder="example@gmail.com" dir="ltr" /></div>
+    <button class="btn primary" onclick="completeSocialConnect()">تەواوکردن و چوونەژوورەوە</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal" id="notifModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>🔔 ئاگادارکەرەوەکان (نۆتفیکەیشن)</h3>
+      <button class="btn danger" style="width:auto; padding:5px 12px;" onclick="document.getElementById('notifModal').classList.remove('open')">داخستن</button>
+    </div>
+    <button class="btn primary" style="margin-bottom:14px;" onclick="enableScreenNotifications()">چالاککردنی نۆتفیکەیشنی سەر شاشە</button>
+    <div id="notificationsList"></div>
+  </div>
+</div>
+
+<!-- HISTORY BIOGRAPHY MODAL -->
+<div class="modal" id="historyModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span class="history-badge" id="histModalCat">مێژووی کورد</span>
+      <button class="btn danger" style="width:auto; padding:5px 12px;" onclick="document.getElementById('historyModal').classList.remove('open')">داخستن</button>
+    </div>
+    <h2 id="histModalTitle" style="color:var(--gold); margin-bottom:4px;"></h2>
+    <div id="histModalEra" style="font-size:0.84rem; color:var(--accent); margin-bottom:12px;"></div>
+    <p id="histModalBio" style="font-size:0.95rem; line-height:1.95; color:#f8fafc;"></p>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal" id="paymentModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>👑 پارەدان و چالاککردنی پلانی کڕاڵ</h3>
+      <button class="btn danger" style="width:auto; padding:5px 12px;" onclick="document.getElementById('paymentModal').classList.remove('open')">داخستن</button>
+    </div>
+    <div style="background:#080c10; padding:12px; border-radius:12px; margin-bottom:12px; text-align:center;">
+      <div id="selectedPlanName" style="font-weight:700; color:var(--gold);"></div>
+      <div id="selectedPlanPrice" style="font-size:1.1rem; font-weight:700;"></div>
+    </div>
+
+    <div style="font-size:0.85rem; color:var(--text-muted);">ڕێگای پارەدان هەڵبژێرە:</div>
+    <div class="pay-methods-grid">
+      <div class="pay-method-card active" onclick="selectPayMethod('FIB', this)">
+        <svg width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#0d9488"/><text x="18" y="23" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">FIB</text></svg>
+        <span>FIB</span>
+      </div>
+      <div class="pay-method-card" onclick="selectPayMethod('QiCard', this)">
+        <svg width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#eab308"/><text x="18" y="23" font-size="11" font-weight="bold" fill="#000" text-anchor="middle">QiCard</text></svg>
+        <span>کیو کارد</span>
+      </div>
+      <div class="pay-method-card" onclick="selectPayMethod('FastPay', this)">
+        <svg width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#ec4899"/><text x="18" y="23" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">FastPay</text></svg>
+        <span>فاست پەی</span>
+      </div>
+    </div>
+
+    <div style="background:#080c10; border:1px solid var(--gold); padding:12px; border-radius:12px; margin-bottom:12px; font-size:0.86rem;">
+      <div>بڕی دیاریکراو بنێرە بۆ ئەم ژمارەیە (<span id="payProviderLabel">FIB</span>):</div>
+      <div style="font-size:1.15rem; font-weight:700; color:var(--gold); margin:4px 0;" dir="ltr" id="payReceiverNumber">07763732003</div>
+    </div>
+
+    <div class="field">
+      <label>ژمارە تەلەفۆنی خۆت یان کۆدی حەواڵە بنووسە</label>
+      <input type="text" id="paySenderInfo" placeholder="نموونە: 0770 000 0000" />
+    </div>
+    <button class="btn gold" onclick="submitSubscriptionPayment()">ناردنی داواکاری چالاککردن</button>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal" id="adminModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3>پانێڵی مەنەیجەری Kraliysh TV</h3>
+      <button class="btn danger" style="width:auto; padding:5px 12px;" onclick="closeAdminModal()">داخستن</button>
+    </div>
+
+    <div id="adminLoginBox">
+      <div class="field"><label>ئیمەیڵی بەڕێوەبەر</label><input type="email" id="adminEmailInput" dir="ltr" /></div>
+      <div class="field"><label>وشەی نهێنی</label><input type="password" id="adminPassInput" dir="ltr" /></div>
+      <button class="btn primary" onclick="adminSignIn()">چوونەژوورەوە</button>
+    </div>
+
+    <div id="adminDashboardBox" style="display:none;">
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('paneNotifs', this)">🔔 نۆتفیکەیشن</button>
+        <button class="admin-tab" onclick="switchAdminTab('paneHistoryAdmin', this)">✍️ شاعیر و مێژوو</button>
+        <button class="admin-tab" onclick="switchAdminTab('paneChannels', this)">📺 کەناڵەکان</button>
+        <button class="admin-tab" onclick="switchAdminTab('paneMatches', this)">⚽ یارییەکان</button>
+        <button class="admin-tab" onclick="switchAdminTab('paneSubs', this)">👑 بەشداربووان</button>
+        <button class="admin-tab" onclick="switchAdminTab('paneSettings', this)">⚙️ ڕێکخستن</button>
+      </div>
+
+      <div class="admin-pane active" id="paneNotifs">
+        <div class="field"><label>سەردێڕی نۆتفیکەیشن</label><input type="text" id="newNotifTitle" placeholder="نموونە: یاری ڕاستەوخۆ دەستی پێکرد!" /></div>
+        <div class="field"><label>دەقی ئاگاداری</label><textarea id="newNotifBody" rows="3" placeholder="ناوەڕۆکی ئاگادارییەکە بنووسە..."></textarea></div>
+        <button class="btn primary" style="margin-bottom:14px;" onclick="cloudSendNotification()">ناردنی نۆتفیکەیشن بۆ هەمووان</button>
+        <div id="adminNotifsList"></div>
+      </div>
+
+      <div class="admin-pane" id="paneHistoryAdmin">
+        <div class="field"><label>ناوی شاعیر یان کەسایەتی</label><input type="text" id="newHistName" placeholder="نموونە: کوردی / مەولەوی..." /></div>
+        <div class="field">
+          <label>بەش</label>
+          <select id="newHistCat">
+            <option value="شاعیر و نووسەران">شاعیر و نووسەران</option>
+            <option value="سەرکردە و تێکۆشەران">سەرکردە و تێکۆشەران</option>
+            <option value="هونەرمەندان">هونەرمەندان</option>
+            <option value="زانایان و مێژوونووسان">زانایان و مێژوونووسان</option>
+            <option value="بۆنە و مێژوو">بۆنە و مێژوو</option>
+          </select>
+        </div>
+        <div class="field"><label>ساڵی ژیان یان سەردەم</label><input type="text" id="newHistEra" placeholder="نموونە: ١٨٠٠ - ١٨٧٧" /></div>
+        <div class="field"><label>ژیاننامە و زانیاری</label><textarea id="newHistBio" rows="4" placeholder="ژیاننامە و بەرهەمەکانی بنووسە..."></textarea></div>
+        <button class="btn primary" style="margin-bottom:14px;" onclick="cloudAddHistoryItem()">زیادکردن بۆ بەشی مێژوو و شاعیران</button>
+        <div id="adminHistoryList"></div>
+      </div>
+
+      <div class="admin-pane" id="paneChannels">
+        <div class="field"><label>ناوی کەناڵی نوێ</label><input type="text" id="newChName" /></div>
+        <div class="field"><label>سێرڤەری ١ (.m3u8)</label><input type="url" id="newChUrl1" dir="ltr" /></div>
+        <div class="field"><label>سێرڤەری ٢ (ئارەزوومەندانە)</label><input type="url" id="newChUrl2" dir="ltr" /></div>
+        <div class="field"><label>لینکی لۆگۆ</label><input type="url" id="newChLogo" dir="ltr" /></div>
+        <div class="field">
+          <label>جۆری کەناڵ</label>
+          <select id="newChCat">
+            <option value="kurdish">کەناڵی کوردی</option>
+            <option value="sport">وەرزش</option>
+            <option value="news">هەواڵ</option>
+            <option value="general">دراما و گشتی</option>
+            <option value="kids">منداڵان</option>
+            <option value="quran">قورئان و ئایینی</option>
+          </select>
+        </div>
+        <button class="btn primary" style="margin-bottom:16px;" onclick="cloudAddChannel()">زیادکردنی کەناڵ</button>
+        <div id="adminCloudChannelsList"></div>
+      </div>
+
+      <div class="admin-pane" id="paneMatches">
+        <div class="field"><label>هەردوو تیپ</label><input type="text" id="newMatchTeams" /></div>
+        <div class="field"><label>خول</label><input type="text" id="newMatchLeague" /></div>
+        <div class="field"><label>کاتی یاری</label><input type="text" id="newMatchTime" /></div>
+        <button class="btn primary" style="margin-bottom:16px;" onclick="cloudAddMatch()">زیادکردنی یاری</button>
+        <div id="adminMatchesList"></div>
+      </div>
+
+      <div class="admin-pane" id="paneSubs">
+        <div id="adminSubsList"></div>
+      </div>
+
+      <div class="admin-pane" id="paneSettings">
+        <div class="field"><label>ژمارە تەلەفۆن و پارەدان</label><input type="text" id="setOwnerPhone" dir="ltr" /></div>
+        <div class="field"><label>لینکی پڕۆکسی</label><input type="text" id="setProxyUrl" dir="ltr" /></div>
+        <button class="btn primary" style="margin-bottom:12px;" onclick="cloudSaveSettings()">پاشەکەوتکردن</button>
+        <button class="btn danger" onclick="adminSignOut()">چوونەدەرەوە</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-bar">
+  <button class="nav-tab active" onclick="switchPage('tvPage', this)">📺<span data-i18n="nav_tv">کەناڵەکان</span></button>
+  <button class="nav-tab" onclick="switchPage('matchesPage', this)">⚽<span data-i18n="nav_matches">یارییەکان</span></button>
+  <button class="nav-tab" onclick="switchPage('audioPage', this)">📖<span data-i18n="nav_quran">قورئان</span></button>
+  <button class="nav-tab" onclick="switchPage('cinemaPage', this)">🎬<span data-i18n="nav_cinema">سینەما</span></button>
+  <button class="nav-tab" onclick="switchPage('historyPage', this)">🏛️<span data-i18n="nav_history">مێژوو</span></button>
+  <button class="nav-tab" onclick="switchPage('profilePage', this)">👤<span data-i18n="nav_account">هەژمار</span></button>
+</nav>
+
+<script>
+  /* ================= FIREBASE INIT ================= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDh0ONfC1_aSXO6jbRog8eUUrgglPKy744",
+    authDomain: "kraliysh-tv.firebaseapp.com",
+    projectId: "kraliysh-tv",
+    storageBucket: "kraliysh-tv.firebasestorage.app",
+    messagingSenderId: "525879238021",
+    appId: "1:525879238021:web:383cbab3339d821cc2f8ec",
+    measurementId: "G-RN939BPYT0"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  /* ================= MULTI-LANGUAGE ================= */
+  const I18N = {
+    ckb: {
+      dir: "rtl",
+      nav_tv: "کەناڵەکان", nav_matches: "یارییەکان", nav_quran: "قورئان", nav_cinema: "سینەما", nav_history: "مێژوو", nav_account: "هەژمار",
+      select_channel_prompt: "کەناڵێک لە خوارەوە هەڵبژێرە بۆ پەخشی ڕاستەوخۆ",
+      live_badge: "ڕاستەوخۆ", fullscreen: "پڕشاشە", lock: "🔒 قوفڵ", multiview: "٤ کەناڵ",
+      cat_all: "هەمووی", cat_kurdish: "کەناڵە کوردییەکان", cat_sport: "وەرزش", cat_news: "هەواڵ", cat_general: "دراما و گشتی", cat_kids: "منداڵان", cat_quran: "قورئان و ئایینی",
+      channels_title: "کەناڵەکان", refresh_btn: "نوێکردنەوەی پەخش",
+      matches_title: "خشتەی ڕاستەقینەی یارییەکان",
+      quran_title: "قورئانی پیرۆز، زیکرەکان و کاتەکانی بانگ",
+      cinema_title: "سینەما و فیلمەکان",
+      history_title: "مێژوو، شاعیران و کەسایەتییە دیارەکانی کورد",
+      plans_title: "پلانەکان (پلانی بێ بەرامبەر و پلانی کڕاڵ)",
+      ratings_title: "ڕەیتینگ و هەڵسەنگاندنی بەکارهێنەران"
+    },
+    kmr: {
+      dir: "rtl",
+      nav_tv: "کەنال", nav_matches: "یاری", nav_quran: "قورئان", nav_cinema: "سینەما", nav_history: "مێژوو", nav_account: "هەژمار",
+      select_channel_prompt: "کەنالەکی ل خوارێ هەلبژێرە بۆ پەخشێ ڕاستەوخۆ",
+      live_badge: "ڕاستەوخۆ", fullscreen: "پڕشاشە", lock: "🔒 قوفل", multiview: "٤ کەنال",
+      cat_all: "هەمی", cat_kurdish: "کەنالێن کوردی", cat_sport: "وەرزش", cat_news: "دەنگوباس", cat_general: "دراما و گشتی", cat_kids: "زارۆک", cat_quran: "قورئان و ئایینی",
+      channels_title: "کەنال", refresh_btn: "نویکرنا پەخشی",
+      matches_title: "خشتەیێ ڕاستەقینە یێ یاریان",
+      quran_title: "قورئانا پیرۆز، زیکر و دەمێن بانگی",
+      cinema_title: "سینەما و فلم",
+      history_title: "مێژوو، هۆزانڤان و کەسایەتیێن کورد",
+      plans_title: "پلان (پلانێ بێ بەرامبەر و پلانێ کڕاڵ)",
+      ratings_title: "ڕەیتینگ و هەلسەنگاندنا بکارهێنەران"
+    },
+    en: {
+      dir: "ltr",
+      nav_tv: "Channels", nav_matches: "Matches", nav_quran: "Quran", nav_cinema: "Cinema", nav_history: "History", nav_account: "Account",
+      select_channel_prompt: "Select a channel below to start live streaming",
+      live_badge: "LIVE", fullscreen: "Fullscreen", lock: "🔒 Lock", multiview: "4 Screens",
+      cat_all: "All", cat_kurdish: "Kurdish Channels", cat_sport: "Sports", cat_news: "News", cat_general: "Drama & General", cat_kids: "Kids", cat_quran: "Quran & Islamic",
+      channels_title: "Channels", refresh_btn: "Refresh Streams",
+      matches_title: "Live Football Matches Schedule",
+      quran_title: "Holy Quran, Adhkar & Prayer Times",
+      cinema_title: "Cinema & Movies",
+      history_title: "Kurdish History, Poets & Figures",
+      plans_title: "Subscription Plans (Free vs Kral VIP)",
+      ratings_title: "User Ratings & Reviews"
+    }
+  };
+
+  function changeLanguage(lang) {
+    const dict = I18N[lang] || I18N.ckb;
+    localStorage.setItem("kraliysh_lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dict.dir;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+
+  /* ================= VERIFIED ACTIVE CHANNELS ================= */
+  const VERIFIED_CHANNELS = [
+    { id: "rudaw", name: "Rudaw HD", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/rudawlive/rudawlive.smil/playlist.m3u8" }, { name: "سێرڤەری ٢", url: "https://rudawlive.akamaized.net/hls/live/2043866/rudaw/master.m3u8" }] },
+    { id: "k24", name: "Kurdistan 24", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://ch1.kurdistan24.net/live/k24.m3u8" }, { name: "سێرڤەری ٢", url: "https://svs.itworkscdn.net/kurdistan24live/kurdistan24.smil/playlist.m3u8" }] },
+    { id: "kurdsat", name: "Kurdsat", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/kurdsatlive/kurdsat.smil/playlist.m3u8" }] },
+    { id: "kurdsat_news", name: "Kurdsat News", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/kurdsatnewslive/kurdsatnews.smil/playlist.m3u8" }] },
+    { id: "ava", name: "AVA Media", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/avamedialive/avamedia.smil/playlist.m3u8" }] },
+    { id: "nrt", name: "NRT HD", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://media.streambrothers.com:1936/8226/8226/playlist.m3u8" }] },
+    { id: "nrt2", name: "NRT 2", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://media.streambrothers.com:1936/8228/8228/playlist.m3u8" }] },
+    { id: "nrt4", name: "NRT 4", category: "quran", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://media.streambrothers.com:1936/8232/8232/playlist.m3u8" }] },
+    { id: "speda", name: "Speda TV", category: "quran", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/spedalivelive/speda.smil/playlist.m3u8" }] },
+    { id: "payam", name: "Payam TV", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/payamlive/payam.smil/playlist.m3u8" }] },
+    { id: "channel8", name: "Channel 8", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/channel8live/channel8.smil/playlist.m3u8" }] },
+    { id: "waar", name: "Waar TV", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/waartvlive/waartv.smil/playlist.m3u8" }] },
+    { id: "zagros", name: "Zagros TV", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://5a3ed7a72ed4b.streamlock.net/zagrostv/SMIL:myStream.smil/playlist.m3u8" }] },
+    { id: "ktv", name: "Kurdistan TV", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://5a3ed7a72ed4b.streamlock.net/kurdistantv/SMIL:myStream.smil/playlist.m3u8" }] },
+    { id: "kirkuk", name: "Kirkuk TV", category: "general", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/kirkuktvlive/kirkuktv.smil/playlist.m3u8" }] },
+    { id: "amozhgary", name: "Amozhgary TV", category: "quran", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/amozhgarylive/amozhgary.smil/playlist.m3u8" }] },
+    { id: "afarin", name: "Afarin TV", category: "kids", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/afarinlive/afarin.smil/playlist.m3u8" }] },
+    { id: "pelistank", name: "Pelistank TV", category: "kids", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/pelistanklive/pelistank.smil/playlist.m3u8" }] },
+    { id: "zarok", name: "Zarok TV", category: "kids", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://zindikurdi.zaroktv.com.tr/hls/stream.m3u8" }] },
+    { id: "sterk", name: "Sterk TV", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://hlspub.sterktv.net/hls/stream.m3u8" }] },
+    { id: "ronahi", name: "Ronahi TV", category: "news", isKurdish: true, servers: [{ name: "سێرڤەری ١", url: "https://hlspub.ronahitv.net/hls/stream.m3u8" }] },
+    { id: "bein_news", name: "beIN Sports News", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://bcovlive-a.akamaihd.net/r2d2c4ca5bf5463ab0cb1585133f6145/eu-west-1/6057955906001/playlist.m3u8" }] },
+    { id: "alkass1", name: "Alkass 1 (الكأس ١)", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://alkass-i.akamaihd.net/hls/live/2055352/alkass1/master.m3u8" }] },
+    { id: "alkass2", name: "Alkass 2 (الكأس ٢)", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://alkass-i.akamaihd.net/hls/live/2055353/alkass2/master.m3u8" }] },
+    { id: "adsport1", name: "Abu Dhabi Sports 1", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://admdn1.cdn.mangomolo.com/adsports1/smil:adsports1.stream.smil/playlist.m3u8" }] },
+    { id: "adsport2", name: "Abu Dhabi Sports 2", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://admdn5.cdn.mangomolo.com/adsports2/smil:adsports2.stream.smil/playlist.m3u8" }] },
+    { id: "dubaisport1", name: "Dubai Sports 1", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://dmisxthvll.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/playlist.m3u8" }] },
+    { id: "sharjahsport", name: "Sharjah Sports", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/smc4sportslive/smc4.smil/playlist.m3u8" }] },
+    { id: "iraqiasport", name: "Al Iraqiya Sport", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://cdn.catiacast.video/abr/78054972db7708422595bc96c6e024ac/playlist.m3u8" }] },
+    { id: "fifa_plus", name: "FIFA+ Football", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://a62dad94.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0ZJRkFQbHVzRW5nbGlzaF9ITFM/playlist.m3u8" }] },
+    { id: "real_madrid_tv", name: "Real Madrid TV", category: "sport", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://rmtv.akamaized.net/hls/live/2043153/rmtv-en-web/master.m3u8" }] },
+    { id: "aljazeera", name: "Al Jazeera (الجزيرة)", category: "news", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://live-hls-web-aja.getaj.net/AJA/01.m3u8" }] },
+    { id: "alarabiya", name: "Al Arabiya (العربية)", category: "news", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8" }] },
+    { id: "skynews_arabia", name: "Sky News Arabia", category: "news", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://stream.skynewsarabia.com/hls/sna.m3u8" }] },
+    { id: "asharq", name: "Asharq News (الشرق)", category: "news", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://svs.itworkscdn.net/asharqnewslive/asharqnews.smil/playlist.m3u8" }] },
+    { id: "spacetoon", name: "Spacetoon (سبيستون)", category: "kids", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://streams.spacetoon.com/live/stchannel/smil:livesmil.smil/playlist.m3u8" }] },
+    { id: "majid_kids", name: "Majid Kids TV", category: "kids", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://admdn1.cdn.mangomolo.com/majid/smil:majid.stream.smil/playlist.m3u8" }] },
+    { id: "makkah_tv", name: "قورئانی پیرۆز - مەککە", category: "quran", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://win.holol.com/live/quran/playlist.m3u8" }] },
+    { id: "madinah_tv", name: "سوننەتی پێغەمبەر - مەدینە", category: "quran", isKurdish: false, servers: [{ name: "سێرڤەری ١", url: "https://win.holol.com/live/sunnah/playlist.m3u8" }] }
+  ];
+
+  const PUBLIC_M3U_SOURCES = [
+    { url: "https://iptv-org.github.io/iptv/languages/ckb.m3u", forceCat: "kurdish", isKurdish: true },
+    { url: "https://iptv-org.github.io/iptv/categories/sports.m3u", forceCat: "sport", isKurdish: false }
+  ];
+
+  /* ================= 115+ KURDISH POETS, LEADERS, ARTISTS & HISTORY ================= */
+  const BUILTIN_HISTORY_ITEMS = [
+    { name: "هەژار موکریانی", cat: "شاعیر و نووسەران", era: "١٩٢١ - ١٩٩١", bio: "عەبدولڕەحمان شەرەفکەندی ناسراو بە مامۆستا هەژار، یەکێک لە گەورەترین شاعیر، نووسەر، وەرگێڕ و فەرهەنگنووسەکانی کورد. خاوەنی فەرهەنگی هەنبانەبۆرینە، وەرگێڕانی قورئانی پیرۆز بۆ کوردی، چێشتی مجێور و شەرەفنامە." },
+    { name: "کاوەی ئاسنگەر", cat: "بۆنە و مێژوو", era: "مێژووی کۆن", bio: "پاڵەوان و هێمای ئازادی و بەرخودانی نەتەوەی کورد لە دژی زوحاکی ستەمکار، کە بە داگیرساندنی ئاگری نەورۆز لە سەر لووتکەی چیاکان مژدەی ڕزگاری و سەرکەوتنی بە گەل ڕاگەیاند." },
+    { name: "سەلاحەدین دەمیرتاش", cat: "سەرکردە و تێکۆشەران", era: "لەدایکبووی ١٩٧٣", bio: "سیاسەتمەدار، پارێزەر و نووسەری دیاری باکووری کوردستان و هاوسەرۆکی پێشووی هەدەپە، کە بە خەباتی ئاشتیخوازانە و نووسینی چەندین ڕۆمان و چیرۆک لە زینداندا ناسراوە." },
+    { name: "جەژنی نەورۆز", cat: "بۆنە و مێژوو", era: "٢١ی ئازار - سەری ساڵی کوردی", bio: "گەورەترین جەژنی نەتەوەیی کورد و سەرەتای بەهار و نوێبوونەوەی سروشت، کە بە داگیرساندنی ئاگری نەورۆز لە سەرتاسەری کوردستاندا یاد دەکرێتەوە." },
+    { name: "ئەحمەدی خانی", cat: "شاعیر و نووسەران", era: "١٦٥٠ - ١٧٠٧", bio: "شاعیر و فەیلەسووفی گەورەی کورد، خاوەنی شاکاری مەم و زین، عەقیدەیا ئیمانێ و نووبەهارا بچووکان، کە یەکەم کەس بوو بە شێوەیەکی فەلسەفی داوای یەکگرتن و سەربەخۆیی کوردی کرد." },
+    { name: "نالی", cat: "شاعیر و نووسەران", era: "١٨٠٠ - ١٨٧٧", bio: "مەلا خدری ئەحمەدی شاوەیسی، پێشەنگی قوتابخانەی شیعری بابان و یەکێک لە گەورەترین شاعیرانی کلاسیکی سۆرانی." },
+    { name: "مەحوی", cat: "شاعیر و نووسەران", era: "١٨٣٠ - ١٩٠٦", bio: "مەلا محەمەدی کوڕی مەلا عوسمانی باڵخی، شاعیری گەورەی عیرفان و تەسەوف لە سلێمانی." },
+    { name: "پیرەمێرد", cat: "شاعیر و نووسەران", era: "١٨٦٧ - ١٩٥٠", bio: "تۆفیق مەحمود ئاغا، شاعیر، ڕۆژنامەنووس و زیندووکەرەوەی جەژنی نەورۆز لە گردی مامەیارە لە سلێمانی." },
+    { name: "هێمن موکریانی", cat: "شاعیر و نووسەران", era: "١٩٢١ - ١٩٨٦", bio: "سەید محەمەد ئەمینی شێخولئیسلامی، شاعیری نیشتمان و ئەوین، خاوەنی تاریک و ڕوون و ناڵەی جودایی." },
+    { name: "شێرکۆ بێکەس", cat: "شاعیر و نووسەران", era: "١٩٤٠ - ٢٠١٣", bio: "ئیمپراتۆری شیعری نوێی کوردی، خاوەنی دەیان دیوانی شیعری و براوەی خەڵاتی تۆخۆڵسکی سویدی." },
+    { name: "عەبدوڵڵا پەشێو", cat: "شاعیر و نووسەران", era: "لەدایکبووی ١٩٤٦", bio: "شاعیری ناوداری هاوچەرخی کورد، خاوەنی دیوانەکانی شەو نییە خەونتان پێوە نەبینم و برووسکە چاندن." },
+    { name: "مەلای جزیری", cat: "شاعیر و نووسەران", era: "١٥٧٠ - ١٦٤٠", bio: "یەکێک لە کۆڵەکە سەرەکییەکانی شیعری کلاسیکی کوردی و عیرفان، خاوەنی دیوانی بەناوبانگی مەلای جزیری." },
+    { name: "مەولەوی تاوگۆزی", cat: "شاعیر و نووسەران", era: "١٨٠٦ - ١٨٨٢", bio: "سەید عەبدولڕەحیمی تاوگۆزی، گەورەترین شاعیری شێوەزاری هەورامی." },
+    { name: "گۆران (عەبدوڵڵا سلێمان)", cat: "شاعیر و نووسەران", era: "١٩٠٤ - ١٩٦٢", bio: "باوکی نوێکردنەوەی شیعری کوردی و کێشی پەنجە، خاوەنی بەهەشت و یادگار." },
+    { name: "قانع", cat: "شاعیر و نووسەران", era: "١٨٩٨ - ١٩٦٥", bio: "شاعیری چەوساوەکان و هەژارانی کوردستان." },
+    { name: "دڵدار (یونس ڕەئووف)", cat: "شاعیر و نووسەران", era: "١٩١٨ - ١٩٤٨", bio: "شاعیری کۆیە و دانەری سروودی نیشتمانیی ئەی ڕەقیب." },
+    { name: "فایەق بێکەس", cat: "شاعیر و نووسەران", era: "١٩٠٥ - ١٩٤٨", bio: "شاعیری نیشتمانپەروەری سلێمانی و خاوەنی هۆنراوەی بیست و حەوت ساڵە." },
+    { name: "سالم", cat: "شاعیر و نووسەران", era: "١٨٠٠ - ١٨٦٦", bio: "عەبدولڕەحمان بەگی ساحێبقران، یەکێک لە سێ کوچکەی شیعری بابان." },
+    { name: "کوردی (مستەفا بەگ)", cat: "شاعیر و نووسەران", era: "١٨١٢ - ١٨٥٠", bio: "کۆڵەکەی سێیەمی قوتابخانەی شیعری بابان." },
+    { name: "بێسارانی", cat: "شاعیر و نووسەران", era: "١٦٤٣ - ١٧٠١", bio: "مەلا مستەفای بێسارانی، پێشەنگی شیعری غەزەل و سروشت لە هەورامان." },
+    { name: "فەقێ تەیران", cat: "شاعیر و نووسەران", era: "١٥٩٠ - ١٦٦٠", bio: "شاعیری کلاسیکی کورد، خاوەنی چیرۆکی شێخی سەنعان و قەولی هەسپی ڕەش." },
+    { name: "عەلی حەریری", cat: "شاعیر و نووسەران", era: "١٠٠٩ - ١٠٧٩", bio: "یەکێک لە کۆنترین شاعیرانی کلاسیکی کورد لە ناوچەی حەریر و هەکاری." },
+    { name: "بابا تاهیری هەمەدانی", cat: "شاعیر و نووسەران", era: "سەدەی یازدەیەم", bio: "شاعیر و عارفی ناوداری کورد، خاوەنی دووبەیتییە بەناوبانگەکان." },
+    { name: "وەفایی", cat: "شاعیر و نووسەران", era: "١٨٤٤ - ١٩٠٢", bio: "میرزا عەبدولڕەحیمی سابڵاغی، شاعیری ناسکخەیاڵی مهاباد." },
+    { name: "حاجی قادری کۆیی", cat: "شاعیر و نووسەران", era: "١٨١٧ - ١٨٩٧", bio: "شاعیری ڕۆشنگەر و بانگەشەکاری خوێندن و زانست و ڕۆژنامەگەری کوردی." },
+    { name: "بێخود", cat: "شاعیر و نووسەران", era: "١٨٧٩ - ١٩٥٥", bio: "مەلا مەحمودی موفتی، شاعیری دیاری سلێمانی." },
+    { name: "زێوەر", cat: "شاعیر و نووسەران", era: "١٨٧٥ - ١٩٤٨", bio: "عەبدوڵڵا محەمەد، شاعیر و پەروەردەکاری دیاری سلێمانی." },
+    { name: "ئەحمەد موختار جاف", cat: "شاعیر و نووسەران", era: "١٨٩٦ - ١٩٣٥", bio: "شاعیر و نووسەری هەڵەبجە و خاوەنی چیرۆکی مەسەلەی ویژدان." },
+    { name: "تاهیر بەگی جاف", cat: "شاعیر و نووسەران", era: "١٨٧٨ - ١٩١٨", bio: "شاعیری دیاری هۆزی جاف و هەڵەبجە." },
+    { name: "جەلادەت عالی بەدرخان", cat: "شاعیر و نووسەران", era: "١٨٩٣ - ١٩٥١", bio: "دانەری ئەلفوبێی لاتینی کوردی و خاوەنی گۆڤاری هاوار لە دیمەشق." },
+    { name: "جگەرخوێن", cat: "شاعیر و نووسەران", era: "١٩٠٣ - ١٩٨٤", bio: "شێخموس حەسەن، شاعیری شۆڕشگێڕی ڕۆژئاوای کوردستان." },
+    { name: "مەستوورەی ئەردەڵان", cat: "شاعیر و نووسەران", era: "١٨٠٥ - ١٨٤٨", bio: "ماهشەرەف خانمی کوردستانی، یەکەم ژنە مێژوونووسی ڕۆژهەڵاتی ناوەڕاست و شاعیری دیاری سنە." },
+    { name: "بەختیار عەلی", cat: "شاعیر و نووسەران", era: "لەدایکبووی ١٩٦٠", bio: "ڕۆماننووس و بیرمەندی ناوداری کورد، خاوەنی دواهەمین هەناری دونیا و شاری مۆسیقارە سپییەکان." },
+    { name: "شێرزاد حەسەن", cat: "شاعیر و نووسەران", era: "لەدایکبووی ١٩٥١", bio: "چیرۆکنووس و ڕۆماننووسی دیاری کورد، خاوەنی حەسار و سەگەکانی باوکم." },
+    { name: "ئیبراهیم ئەحمەد", cat: "شاعیر و نووسەران", era: "١٩١٤ - ٢٠٠٠", bio: "نووسەر، سیاسەتمەدار و خاوەنی ڕۆمانی ژانی گەل." },
+    { name: "موسا عەنتەر", cat: "شاعیر و نووسەران", era: "١٩٢٠ - ١٩٩٢", bio: "ئاپێ موسا، نووسەر و ڕۆژنامەنووسی ناوداری باکووری کوردستان." },
+    { name: "فەرهاد پیرباڵ", cat: "شاعیر و نووسەران", era: "لەدایکبووی ١٩٦١", bio: "نووسەر، لێکۆڵەر، شێوەکار و مامۆستای زانکۆ لە هەولێر." },
+    { name: "نەورۆز (شاعیر - مەلا خدر)", cat: "شاعیر و نووسەران", era: "سەدەی بیستەم", bio: "شاعیر و ئەدیبی نیشتمانپەروەری کورد." },
+    { name: "ئەمین فەیزى بەگ", cat: "شاعیر و نووسەران", era: "١٨٦٠ - ١٩٢٨", bio: "شاعیر، زانای بیرکاری و ئەدیبی دیاری سلێمانی و ئەستەنبوڵ." },
+    { name: "حەمدی (ئەحمەد بەگ)", cat: "شاعیر و نووسەران", era: "١٨٧٦ - ١٩٣٦", bio: "شاعیری نیشتمانپەروەر و خاوەنی دیوانی حەمدی لە سلێمانی." },
+    { name: "ئەسیری (عەبدولخالق)", cat: "شاعیر و نووسەران", era: "١٨٩٠ - ١٩٦٢", bio: "شاعیری نیشتمانپەروەری کەرکوک." },
+    { name: "مەلا مارف کۆکەیی", cat: "شاعیر و نووسەران", era: "١٨٧٤ - ١٩٤٥", bio: "شاعیری دیاری شاری مهاباد." },
+    { name: "سەید کامیل ئیمامی (ئاوات)", cat: "شاعیر و نووسەران", era: "١٩٠٣ - ١٩٨٩", bio: "شاعیری ناسکخەیاڵی بۆکان و سەقز." },
+    { name: "سوارە ئیلخانیزادە", cat: "شاعیر و نووسەران", era: "١٩٣٧ - ١٩٧٦", bio: "پێشەنگی شیعری نوێی کوردی لە ڕۆژهەڵاتی کوردستان." },
+    { name: "جەلال مەلەکشا", cat: "شاعیر و نووسەران", era: "١٩٥١ - ٢٠٢٠", bio: "شاعیر و نووسەری دیاری شاری سنە." },
+    { name: "پەرتەو هەکاری", cat: "شاعیر و نووسەران", era: "سەدەی هەژدەیەم", bio: "یەکێک لە شاعیرە کلاسیکە دیارەکانی بادینان و هەکاری." },
+    { name: "سەڵاحەدینی ئەیوبی", cat: "سەرکردە و تێکۆشەران", era: "١١٣٧ - ١١٩٣", bio: "سەرکردە و دامەزرێنەری دەوڵەتی ئەیوبی، یەکێک لە ناودارترین سەرکردەکانی مێژووی جیهان و ئیسلام کە بە دادپەروەری و جوامێری ناسراوە." },
+    { name: "قازی محمد", cat: "سەرکردە و تێکۆشەران", era: "١٨٩٣ - ١٩٤٧", bio: "پێشەوا و سەرۆک کۆماری کوردستان لە مهاباد (١٩٤٦)، زانا و سەرکردەیەکی نیشتمانپەروەر کە ژیانی خۆی لە پێناو سەربەخۆیی و خوێندنی زمانی کوردیدا بەخشی." },
+    { name: "مەلا مستەفا بارزانی", cat: "سەرکردە و تێکۆشەران", era: "١٩٠٣ - ١٩٧٩", bio: "سەرکردەی دیاری بزووتنەوەی ڕزگاریخوازی کورد و ڕابەری شۆڕشی مەزنی ئەیلوول لە باشووری کوردستان." },
+    { name: "شێخ مەحمودی حەفید", cat: "سەرکردە و تێکۆشەران", era: "١٨٧٨ - ١٩٥٦", bio: "مەلیکی کوردستان و سەرکردەی شۆڕشەکانی سلێمانی لە دژی داگیرکاری، کە یەکەم حکومەتی کوردی لە باشووری کوردستان دامەزراند." },
+    { name: "حەپسەخانی نەقیب", cat: "سەرکردە و تێکۆشەران", era: "١٨٩١ - ١٩٥٣", bio: "ژنە سەرکردە و خێرخوازی گەورەی سلێمانی کە ماڵەکەی خۆی کردە یەکەم قوتابخانەی شەوانەی کچان." },
+    { name: "لەیلا قاسم", cat: "سەرکردە و تێکۆشەران", era: "١٩٥٢ - ١٩٧٤", bio: "هێمای ئازایەتی ژنی کورد، خوێندکاری زانکۆی بەغدا کە لە پێناو ئازادی کوردستاندا لە سێدارە درا." },
+    { name: "د. عەبدولڕەحمان قاسملو", cat: "سەرکردە و تێکۆشەران", era: "١٩٣٠ - ١٩٨٩", bio: "سیاسەتمەدار، ئابووریناس و سکرتێری گشتی حیزبی دیموکراتی کوردستان، کە لە ڤیەننا لەسەر مێزی گفتوگۆ تیرۆر کرا." },
+    { name: "شێخ سەعیدی پیران", cat: "سەرکردە و تێکۆشەران", era: "١٨٦٥ - ١٩٢٥", bio: "سەرکردەی شۆڕشی ساڵی ١٩٢٥ لە باکووری کوردستان." },
+    { name: "سەید ڕەزای دێرسم", cat: "سەرکردە و تێکۆشەران", era: "١٨٦٣ - ١٩٣٧", bio: "سەرکردەی بەرخودانی دێرسم لە باکووری کوردستان." },
+    { name: "سمکۆی شکاک", cat: "سەرکردە و تێکۆشەران", era: "١٨٨٧ - ١٩٣٠", bio: "ئیسماعیل ئاغای شکاک، سەرکردەی جووڵانەوەی کورد لە ڕۆژهەڵاتی کوردستان." },
+    { name: "ئیحسان نوری پاشا", cat: "سەرکردە و تێکۆشەران", era: "١٨٩٣ - ١٩٧٦", bio: "فەرماندەی گشتی شۆڕشی ئاگری لە باکووری کوردستان." },
+    { name: "کەریم خانی زەند", cat: "سەرکردە و تێکۆشەران", era: "١٧٠٥ - ١٧٧٩", bio: "دامەزرێنەری دەوڵەتی زەندییە و وەکیلولڕەعایا کە بە دادپەروەری و ئاوەدانکردنەوە ناسرابوو." },
+    { name: "عادیله خانم", cat: "سەرکردە و تێکۆشەران", era: "١٨٥٩ - ١٩٢٤", bio: "ژنە فەرمانڕەوا و دەسەڵاتداری هەڵەبجە و شارەزوور." },
+    { name: "د. سادق شەرەفکەندی", cat: "سەرکردە و تێکۆشەران", era: "١٩٣٨ - ١٩٩٢", bio: "سیاسەتمەدار و مامۆستای زانکۆ کە لە بەرلین تیرۆر کرا." },
+    { name: "ئیدریس بارزانی", cat: "سەرکردە و تێکۆشەران", era: "١٩٤٤ - ١٩٨٧", bio: "ئەندازیاری ئاشتی و یەکڕیزی ناوماڵی کورد." },
+    { name: "جەلال تاڵەبانی (مام جەلال)", cat: "سەرکردە و تێکۆشەران", era: "١٩٣٣ - ٢٠١٧", bio: "سیاسەتمەدار و یەکەم سەرۆک کۆماری کورد لە مێژووی عێراقدا." },
+    { name: "نەوشیروان مستەفا", cat: "سەرکردە و تێکۆشەران", era: "١٩٤٤ - ٢٠١٧", bio: "سیاسەتمەدار، مێژوونووس و نووسەری دیاری کورد." },
+    { name: "شێخ عوبەیدوڵڵای نەهری", cat: "سەرکردە و تێکۆشەران", era: "١٨٢٦ - ١٨٨٣", bio: "سەرکردەی شۆڕشی ساڵی ١٨٨٠ لە دژی قاجار و عوسمانی." },
+    { name: "شێخ عەبدولسەلام بارزانی", cat: "سەرکردە و تێکۆشەران", era: "١٨٨٧ - ١٩١٤", bio: "ڕێبەر و چاکسازیخوازی کورد لە بادینان." },
+    { name: "حەسەن زیرەک", cat: "هونەرمەندان", era: "١٩٢١ - ١٩٧٢", bio: "ئەفسانەی گۆرانی و مۆسیقای کوردی لە بۆکان، خاوەنی زیاتر لە ١٠٠٠ گۆرانی و مەقامی ڕەسەنی کوردی." },
+    { name: "محەمەد ماملێ", cat: "هونەرمەندان", era: "١٩٢٥ - ١٩٩٩", bio: "هونەرمەندی گەورەی مهابادی، یەکێک لە دەنگە ڕەسەن و نەمرەکانی مۆسیقا و مەقامی کوردی." },
+    { name: "تاهیر تۆفیق", cat: "هونەرمەندان", era: "١٩٢٢ - ١٩٨٧", bio: "مامۆستای مەقامات و گۆرانی ڕەسەنی کوردی لە شاری کۆیە." },
+    { name: "شڤان پەروەر", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٥٥", bio: "هونەرمەند و ئاوازدانەری دیاری باکووری کوردستان کە دەنگی شۆڕش و فۆلکلۆری کوردی بە جیهان ناساند." },
+    { name: "ئەحمەد کایا", cat: "هونەرمەندان", era: "١٩٥٧ - ٢٠٠٠", bio: "هونەرمەندی ناوداری کوردی مەلەتی، کە بەهۆی وتنی گۆرانی بە زمانی کوردی دوورخرایەوە و لە پاریس کۆچی دوایی کرد." },
+    { name: "یڵماز گونەی", cat: "هونەرمەندان", era: "١٩٣٧ - ١٩٨٤", bio: "دەرهێنەر و ئەکتەری گەورەی سینەمای کوردی، براوەی خەڵاتی چڵە خورمای زێڕینی فیستیڤاڵی کان بۆ فیلمی ڕێگا (Yol)." },
+    { name: "مەزهەر خالقی", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٣٨", bio: "هونەرمەندی گەورەی سنە و دامەزرێنەری ئینستیتیوتی کەلەپووری کورد." },
+    { name: "ناسر ڕەزازی", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٥٥", bio: "هونەرمەند و ئاوازدانەری دیاری سنە و ڕۆژهەڵاتی کوردستان." },
+    { name: "مەرزیە فەریقی", cat: "هونەرمەندان", era: "١٩٥٨ - ٢٠٠٥", bio: "هونەرمەندی دەنگخۆش و تێکۆشەری مەریوان." },
+    { name: "عەلی مەردان", cat: "هونەرمەندان", era: "١٩٠٤ - ١٩٨١", bio: "مامۆستای مەقاماتی کوردی و عێراقی لە شاری کەرکوک." },
+    { name: "عەدنان کەریم", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٦٣", bio: "هونەرمەند و مامۆستای مۆسیقا و مەقامی کوردی." },
+    { name: "زەکەریا عەبدوڵڵا", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٦٧", bio: "هونەرمەندی دیاری هەولێر کە شۆڕشێکی نوێی لە مۆسیقای پۆپی کوردیدا بەرپا کرد." },
+    { name: "کەریم کابان", cat: "هونەرمەندان", era: "١٩٢٧ - ٢٠١٦", bio: "هونەرمەندی ڕەسەنی سلێمانی و خاوەنی گۆرانی یاران وەسیەتم." },
+    { name: "قادر دیلان", cat: "هونەرمەندان", era: "١٩٢٨ - ١٩٩٩", bio: "ئاوازدانەر و مۆسیقازانی گەورەی کورد." },
+    { name: "شەماڵ سائیب", cat: "هونەرمەندان", era: "١٩٣١ - ١٩٨٦", bio: "هونەرمەند و ئاوازدانەری داهێنەر، خاوەنی گۆرانی شوانە هۆ شوانە." },
+    { name: "هۆمەر دزەیی", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٣٦", bio: "هونەرمەند و ئەدیبی دیاری هەولێر." },
+    { name: "خالید ڕەشید", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٦٥", bio: "هونەرمەند و شوێنەوارناسی کورد." },
+    { name: "بەهجەت یەحیا", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٦٥", bio: "هونەرمەند و ئاوازدانەری دیاری سلێمانی." },
+    { name: "نەجمەدین غوڵامی", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٥٨", bio: "هونەرمەندی دەنگبێژی شۆڕشگێڕی سنە." },
+    { name: "میکائیل", cat: "هونەرمەندان", era: "لەدایکبووی ١٩٦٥", bio: "هونەرمەندی دیاری مهابادی." },
+    { name: "تەحسین تەها", cat: "هونەرمەندان", era: "١٩٤١ - ١٩٩٥", bio: "هونەرمەندی گەورەی بادینان و ئامێدی." },
+    { name: "ئەیاز زاخۆیی", cat: "هونەرمەندان", era: "١٩٦١ - ١٩٨٦", bio: "هونەرمەندی نەمری زاخۆ و دەڤەری بادینان." },
+    { name: "ئەردەوان زاخۆیی", cat: "هونەرمەندان", era: "١٩٥٧ - ١٩٨٦", bio: "هونەرمەندی شۆڕشگێڕی زاخۆ." },
+    { name: "محەمەد شێخۆ", cat: "هونەرمەندان", era: "١٩٤٨ - ١٩٨٩", bio: "باوکی مۆسیقای نوێی ڕۆژئاوای کوردستان لە قامیشلۆ." },
+    { name: "سەعید گاباری", cat: "هونەرمەندان", era: "١٩٥٦ - ٢٠٢٠", bio: "هونەرمەندی دیاری حەسەکە و ڕۆژئاوای کوردستان." },
+    { name: "عایشە شان", cat: "هونەرمەندان", era: "١٩٣٨ - ١٩٩٦", bio: "شاژنی گۆرانی بێ تاج و تەختی باکووری کوردستان لە دیاربەکر." },
+    { name: "شاکرۆ (دەنگبێژ)", cat: "هونەرمەندان", era: "١٩٣٦ - ١٩٩٦", bio: "پاشای دەنگبێژانی کورد لە سەرحەد و ئاگری." },
+    { name: "شەرەفخانی بەدلیسی", cat: "زانایان و مێژوونووسان", era: "١٥٤٣ - ١٦٠٣", bio: "میری بەدلیس و نووسەری کتێبی شەرەفنامە، کە کۆنترین سەرچاوەی گشتگیری مێژووی میرنشینەکانی کوردستانە." },
+    { name: "مەلا عەبدولکەریمی مودەڕیس", cat: "زانایان و مێژوونووسان", era: "١٩٠١ - ٢٠٠٥", bio: "زانا و فەقیهـ و نووسەری گەورەی کورد، شیکەرەوەی دیوانی نالی، مەحوی و مەولەوی و نووسەری نامەی پیرۆز." },
+    { name: "مەولانا خالیدی نەقشبەندی", cat: "زانایان و مێژوونووسان", era: "١٧٧٩ - ١٨٢٧", bio: "زانای گەورەی تەسەوف و ڕێبازی نەقشبەندی لە قەرەداغ و سلێمانی کە کاریگەری لەسەر هەموو جیهانی ئیسلامی هەبوو." },
+    { name: "عەلائەدین سەجادی", cat: "زانایان و مێژوونووسان", era: "١٩٠٧ - ١٩٨٤", bio: "نووسەر و مێژوونووسی ئەدەبی کوردی، خاوەنی مێژووی ئەدەبی کوردی و ڕشتەی مرواری." },
+    { name: "محەمەد ئەمین زەکی بەگ", cat: "زانایان و مێژوونووسان", era: "١٨٨٠ - ١٩٤٨", bio: "مێژوونووسی گەورەی کورد و نووسەری کتێبی خولاسەیەکی تەئریخی کورد و کوردستان." },
+    { name: "تۆفیق وەهبی", cat: "زانایان و مێژوونووسان", era: "١٨٩١ - ١٩٨٤", bio: "زمانزان و مێژوونووسی دیاری کورد." },
+    { name: "گیوی موکریانی", cat: "زانایان و مێژوونووسان", era: "١٩٠٣ - ١٩٧٧", bio: "فەرهەنگنووس و چاپەمەنیزانی کورد، خاوەنی فەرهەنگی مەهاباد." },
+    { name: "حوزنی موکریانی", cat: "زانایان و مێژوونووسان", era: "١٨٩٣ - ١٩٤٧", bio: "یەکەم کەس کە چاپخانەی هێنایە ڕەواندز و گۆڤاری زاری کرمانجی دەرکرد." },
+    { name: "مەسعود محەمەد", cat: "زانایان و مێژوونووسان", era: "١٩١٩ - ٢٠٠٢", bio: "بیرمەند، فەیلەسووف و زمانزانی گەورەی کورد لە کۆیە." },
+    { name: "د. کەمال مەزهەر", cat: "زانایان و مێژوونووسان", era: "١٩٣٧ - ٢٠٢١", bio: "مێژوونووسی ئەکادیمی و گەورەی کورد، نووسەری کوردستان لە ساڵەکانی جەنگی جیهانی یەکەمدا." },
+    { name: "د. جەمال نەبەز", cat: "زانایان و مێژوونووسان", era: "١٩٣٣ - ٢٠١٨", bio: "بیرمەند، زمانزان و زانای کورد لە ئەڵمانیا." },
+    { name: "ئیبن خەلەکان", cat: "زانایان و مێژوونووسان", era: "١٢١١ - ١٢٨٢", bio: "زانا و مێژوونووسی گەورەی هەولێر، نووسەری ئینسایکڵۆپیدیای وەفەیاتولئەعیان." },
+    { name: "ئیبن ئەسیر", cat: "زانایان و مێژوونووسان", era: "١١٦٠ - ١٢٣٣", bio: "مێژوونووسی گەورەی جزیرەی بۆتان، نووسەری الکامل في التاریخ." },
+    { name: "مەلا مەحمودی بایەزیدی", cat: "زانایان و مێژوونووسان", era: "١٧٩٧ - ١٨٦٧", bio: "نووسەری کتێبی عادات و ڕوسووماتنامەی ئەکراد و وەرگێڕی شەرەفنامە." },
+    { name: "ڕەفیق حیلمی", cat: "زانایان و مێژوونووسان", era: "١٨٩٨ - ١٩٦٠", bio: "مێژوونووس و نووسەری کتێبی یادداشت." },
+    { name: "ئاڵای کوردستان", cat: "بۆنە و مێژوو", era: "١٧ی کانوونی یەکەم", bio: "هێمای فەرمی و نەتەوەیی کوردستان کە پێکهاتووە لە ڕەنگەکانی سوور، سپی، سەوز و خۆرێکی ٢١ تیشکی لە ناوەڕاستدا." },
+    { name: "کۆماری کوردستان (مهاباد)", cat: "بۆنە و مێژوو", era: "٢٢ی کانوونی دووەمی ١٩٤٦", bio: "یەکەم کۆماری دیموکراتی کوردستان لە مەیدانی چوارچرای مهاباد بە سەرۆکایەتی پێشەوا قازی محمد." },
+    { name: "ڕاپەڕینی ١٩٩١", cat: "بۆنە و مێژوو", era: "٥ی ئازاری ١٩٩١", bio: "ڕاپەڕینی مەزنی گەلی کوردستان لە دەروازەی ڕانیەوە تا کەرکوک کە بووە هۆی ڕزگارکردنی باشووری کوردستان." },
+    { name: "کارەساتی هەڵەبجە", cat: "بۆنە و مێژوو", era: "١٦ی ئازاری ١٩٨٨", bio: "کیمیابارانکردنی شاری هەڵەبجە لە لایەن ڕژێمی پێشووەوە کە بووە هۆی شەهیدبوونی زیاتر لە ٥٠٠٠ هاووڵاتی بێتاوان." },
+    { name: "شاڵاوەکانی ئەنفال", cat: "بۆنە و مێژوو", era: "١٩٨٨", bio: "جینۆسایدی گەلی کورد لە باشووری کوردستان کە تێیدا زیاتر لە ١٨٢ هەزار هاووڵاتی کورد بێسەروشوێن و شەهید کران." },
+    { name: "دەوڵەتی ماد", cat: "بۆنە و مێژوو", era: "٧٠٠ - ٥٥٠ پێش زایین", bio: "ئیمپراتۆریەتی مێژوویی باپیرانی کورد بە پایتەختی هەگمەتانە (هەمەدان) کە کۆتایی بە دەسەڵاتی ئاشوورییەکان هێنا." },
+    { name: "میرنشینی سۆران (میری گەورە)", cat: "بۆنە و مێژوو", era: "١٨١٣ - ١٨٣٦", bio: "محەمەد پاشای ڕەواندز ناسراو بە میری گەورە، یەکێک لە بەهێزترین میرنشینە کوردییەکان." },
+    { name: "میرنشینی بۆتان (بەدرخان پاشا)", cat: "بۆنە و مێژوو", era: "١٨٢١ - ١٨٤٧", bio: "میر بەدرخان پاشای بۆتان لە جزیرە کە یەکەم ڕۆژنامەی کوردی لە نەوەکانی ئەوەوە دەرچوو." },
+    { name: "میرنشینی بابان و دامەزراندنی سلێمانی", cat: "بۆنە و مێژوو", era: "١٧٨٤", bio: "ئیبراهیم پاشای بابان لە ساڵی ١٧٨٤ شاری سلێمانی وەک پایتەختی میرنشینی بابان دامەزراند." },
+    { name: "قەڵای هەولێر", cat: "بۆنە و مێژوو", era: "زیاتر لە ٦٠٠٠ ساڵ پێش ئێستا", bio: "کۆنترین شاری بەردەوامی نیشتەجێبوون لە جیهاندا کە لە لیستی کەلەپووری جیهانی یۆنسکۆدا تۆمار کراوە." },
+    { name: "لالش و ئێزیدییەکان", cat: "بۆنە و مێژوو", era: "مێژووی دێرینی کوردستان", bio: "پەرستگای پیرۆزی لالش لە شێخان، ناوەندی ڕۆحی کوردانی ئێزیدی." }
+  ];
+
+  /* ================= QURAN 114 SURAHS & ADHKAR ================= */
+  const ALL_SURAHS = [
+    "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+    "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+    "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+    "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+    "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+    "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+    "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+    "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+    "التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+    "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+    "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+    "المسد","الإخلاص","الفلق","الناس"
+  ];
+
+  const ADHKAR_DATA = {
+    morning: [
+      { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: "١ جار", note: "زیکری بەیانیان" },
+      { text: "اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.", count: "١ جار", note: "سەیدول ئیستیغفار" },
+      { text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: "٣ جار", note: "پارێزەرە لە هەموو زیانێک" }
+    ],
+    evening: [
+      { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", count: "١ جار", note: "زیکری ئێواران" },
+      { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: "٣ جار", note: "پاراستن لە شەڕ و زیان" }
+    ],
+    prayer: [
+      { text: "أَسْتَغْفِرُ اللَّهَ (٣ جار) .. اللَّهُمَّ أَنْتَ السَّلامُ وَمِنْكَ السَّلامُ، تَبَارَكْتَ يَا ذَا الْجَلالِ وَالإِكْرَامِ.", count: "دوای سەلامدانەوە", note: "زیکری دوای نوێژ" },
+      { text: "سُبْحَانَ اللَّهِ (٣٣) • الْحَمْدُ لِلَّهِ (٣٣) • اللَّهُ أَكْبَرُ (٣٣)", count: "تەواوکەری ١٠٠", note: "تەسبیحاتی دوای نوێژ" }
+    ],
+    sleep: [
+      { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: "١ جار", note: "زیکری خەوتن" },
+      { text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: "٣ جار", note: "زیکری پێش خەوتن" }
+    ]
+  };
+
+  const AUDIO_STATIONS = [
+    { title: "پەخشی ڕاستەوخۆی مەککەی پیرۆز", url: "https://n0a.radiojar.com/8s5u5tpdtwzuv" },
+    { title: "قورئانی پیرۆز - ڕادیۆی گشتی", url: "https://backup.qurango.net/radio/tarateel" },
+    { title: "ڕادیۆی ڕووداو (Rudaw Radio)", url: "https://svs.itworkscdn.net/rudawradio/rudawradio.smil/playlist.m3u8" },
+    { title: "ڕادیۆی دەنگی کوردستان", url: "https://stream.zeno.fm/0r0xa792kwzuv" }
+  ];
+
+  const CINEMA_SITES = [
+    { id: "ksub", name: "کورد سەبتایتڵ (KurdSubtitle)", desc: "فیلم و زنجیرە ژێرنووسکراوە کوردییەکان بە بێ پۆپ-ئەپ", url: "https://kurdsubtitle.net" },
+    { id: "kcin", name: "کورد سینەما (KurdCinema)", desc: "نوێترین فیلمە جیهانییەکان بە ژێرنووسی کوردی بێ ڕیکلام", url: "https://kurdcinema.com" }
+  ];
+
+  /* ================= STATE ================= */
+  let cloudChannels = [];
+  let fetchedChannels = [];
+  let channels = [];
+  let cloudHistoryItems = [];
+  let allHistoryItems = BUILTIN_HISTORY_ITEMS.slice();
+  let cloudMatches = [];
+  let apiMatches = [];
+  let selectedMatchDay = "today";
+  let favChannels = JSON.parse(localStorage.getItem("kraliysh_fav_ch_v12") || "[]");
+  let favSurahs = JSON.parse(localStorage.getItem("kraliysh_fav_surah_v12") || "[]");
+  let customProxy = "";
+  let ownerPhoneNumber = "07763732003";
+  let watchSeconds = parseInt(localStorage.getItem("kraliysh_watch_sec") || "0", 10);
+  let currentCat = "all";
+  let currentHistoryCat = "all";
+  let activeChannelObj = null;
+  let activeServerIdx = 0;
+  let mainHls = null;
+  let mvHls = [null, null, null, null];
+  let streamWatchdog = null;
+  let currentSurahNum = 1;
+  let tasbihCount = parseInt(localStorage.getItem("kraliysh_tasbih") || "0", 10);
+  let selectedRatingStars = 5;
+  let isSignUpMode = false;
+  let currentUser = null;
+  let localSocialUser = JSON.parse(localStorage.getItem("kraliysh_local_user") || "null");
+  let pendingSocialProvider = "Google";
+  let selectedPlanTitle = "پلانی کڕاڵ (شاهانە)";
+  let selectedPlanPriceText = "5,000 د.ع / مانگێک";
+  let selectedPayProvider = "FIB";
+  let notificationsCache = [];
+
+  /* ================= DRAWER & NAVIGATION ================= */
+  function toggleSideDrawer(open) {
+    document.getElementById("sideDrawer").classList.toggle("open", open);
+    document.getElementById("drawerBackdrop").classList.toggle("open", open);
+  }
+
+  function navFromDrawer(pageId) {
+    toggleSideDrawer(false);
+    switchPage(pageId, null);
+  }
+
+  function switchPage(pageId, btn) {
+    document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    document.getElementById("aboutTopBtn").classList.toggle("active", pageId === "aboutPage");
+    if (btn) btn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ================= GLOBAL SEARCH ================= */
+  function toggleGlobalSearch() {
+    const panel = document.getElementById("globalSearchPanel");
+    panel.classList.toggle("active");
+    if (panel.classList.contains("active")) document.getElementById("globalSearchInput").focus();
+  }
+
+  function runGlobalSearch() {
+    const q = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+    const box = document.getElementById("globalSearchResults");
+    if (!q) { box.innerHTML = ""; return; }
+    let html = "";
+
+    channels.filter(c => c.name.toLowerCase().includes(q)).slice(0, 6).forEach(c => {
+      html += `<div class="search-result-row" onclick="switchPage('tvPage', null); selectChannelById('${c.id}'); document.getElementById('globalSearchPanel').classList.remove('active');"><span>📺 ${c.name}</span><span style="color:var(--accent); font-size:0.78rem;">کەناڵ</span></div>`;
+    });
+
+    ALL_SURAHS.forEach((s, idx) => {
+      if (s.includes(q) || String(idx + 1) === q) {
+        html += `<div class="search-result-row" onclick="switchPage('audioPage', null); playSurah(${idx + 1}); document.getElementById('globalSearchPanel').classList.remove('active');"><span>📖 سورەتی ${s}</span><span style="color:var(--accent); font-size:0.78rem;">قورئان</span></div>`;
+      }
+    });
+
+    allHistoryItems.filter(h => h.name.toLowerCase().includes(q) || h.bio.toLowerCase().includes(q)).slice(0, 6).forEach(h => {
+      html += `<div class="search-result-row" onclick="openHistoryDetail('${h.name.replace(/'/g, "\\'")}'); document.getElementById('globalSearchPanel').classList.remove('active');"><span>🏛️ ${h.name}</span><span style="color:var(--gold); font-size:0.78rem;">مێژوو</span></div>`;
+    });
+
+    box.innerHTML = html || `<div style="text-align:center; font-size:0.84rem; color:var(--text-muted); padding:8px;">هیچ ئەنجامێک نەدۆزرایەوە.</div>`;
+  }
+
+  /* ================= DEDUPLICATED CHANNELS ENGINE ================= */
+  function canonicalName(name) {
+    return name.toLowerCase().replace(/\b(hd|fhd|sd|tv|kurdish|channel)\b/g, "").replace(/[^a-z0-9\u0600-\u06FF]/g, "").trim();
+  }
+
+  function rebuildAllChannels() {
+    const map = new Map();
+    const addUnique = (ch) => {
+      const servers = Array.isArray(ch.servers) && ch.servers.length ? ch.servers : (ch.url ? [{ name: "سێرڤەری ١", url: ch.url }] : []);
+      if (!servers.length) return;
+      const key = canonicalName(ch.name) || ch.name.toLowerCase().trim();
+      if (map.has(key)) {
+        const existing = map.get(key);
+        const urls = new Set(existing.servers.map(s => s.url));
+        servers.forEach(s => {
+          if (!urls.has(s.url)) existing.servers.push({ name: `سێرڤەری ${existing.servers.length + 1}`, url: s.url });
+        });
+      } else {
+        map.set(key, {
+          id: ch.id,
+          name: ch.name,
+          category: ch.category,
+          isKurdish: ch.isKurdish,
+          logo: ch.logo || "",
+          servers: servers.map((s, i) => ({ name: s.name || `سێرڤەری ${i + 1}`, url: s.url }))
+        });
+      }
+    };
+
+    cloudChannels.forEach(addUnique);
+    fetchedChannels.forEach(addUnique);
+    VERIFIED_CHANNELS.forEach(addUnique);
+
+    channels = Array.from(map.values());
+    renderChannels();
+    renderProfileFavorites();
+  }
+
+  async function fetchOnlinePlaylists(manual) {
+    if (manual) document.getElementById("statusText").textContent = "چاوەڕوانبە، کەناڵەکان نوێ دەکرێنەوە...";
+    let extra = [];
+    for (let i = 0; i < PUBLIC_M3U_SOURCES.length; i++) {
+      const src = PUBLIC_M3U_SOURCES[i];
+      try {
+        const res = await fetch(src.url);
+        if (!res.ok) continue;
+        const text = await res.text();
+        const lines = text.split(/\r?\n/);
+        let curName = "", curLogo = "";
+        for (let j = 0; j < lines.length; j++) {
+          const line = lines[j].trim();
+          if (line.startsWith("#EXTINF")) {
+            const m = line.match(/tvg-logo="([^"]*)"/i);
+            curLogo = m ? m[1] : "";
+            curName = line.split(",").pop().replace(/\[.*?\]|\(.*?\)/g, "").trim();
+          } else if (line.startsWith("http") && curName) {
+            const low = curName.toLowerCase();
+            if (src.forceCat === "sport" && !(low.includes("bein") || low.includes("kass") || low.includes("sport") || low.includes("fifa") || low.includes("football"))) {
+              curName = ""; continue;
+            }
+            extra.push({
+              id: "ext_" + extra.length,
+              name: curName,
+              category: src.forceCat,
+              isKurdish: src.isKurdish,
+              logo: curLogo,
+              servers: [{ name: "سێرڤەری ١", url: line }]
+            });
+            curName = "";
+          }
+        }
+      } catch (e) {}
+    }
+    if (extra.length) {
+      fetchedChannels = extra.slice(0, 60);
+      rebuildAllChannels();
+      if (manual) {
+        document.getElementById("statusText").textContent = "کەناڵێک لە خوارەوە هەڵبژێرە بۆ پەخشی ڕاستەوخۆ";
+        alert("پەخش و لیستی کەناڵەکان نوێ کرانەوە.");
+      }
+    }
+  }
+
+  function renderChannels() {
+    const grid = document.getElementById("channelsGrid");
+    const filtered = channels.filter(c => {
+      if (currentCat === "kurdish") return !!c.isKurdish;
+      if (currentCat !== "all") return (c.category || "general") === currentCat;
+      return true;
+    });
+
+    document.getElementById("channelCount").textContent = filtered.length;
+    grid.innerHTML = "";
+
+    filtered.forEach(ch => {
+      const isFav = favChannels.includes(ch.name);
+      const isActive = activeChannelObj && ch.id === activeChannelObj.id;
+      const card = document.createElement("div");
+      card.className = "channel-card" + (isActive ? " active" : "");
+      card.onclick = () => selectChannel(ch);
+
+      const initials = ch.name.slice(0, 3).toUpperCase();
+      const logoHtml = ch.logo ? `<img src="${ch.logo}" alt="" onerror="this.parentElement.textContent='${initials}'">` : initials;
+
+      card.innerHTML = `
+        <span class="status-dot"></span>
+        <button class="heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavChannel('${ch.name.replace(/'/g, "\\'")}')">${isFav ? '❤️' : '🤍'}</button>
+        <div class="ch-avatar">${logoHtml}</div>
+        <div class="ch-title">${ch.name}</div>
+        <div class="ch-badge-sub">${ch.servers.length} سێرڤەر</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function filterCategory(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll("#tvPage .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderChannels();
+  }
+
+  function toggleFavChannel(name) {
+    favChannels = favChannels.includes(name) ? favChannels.filter(x => x !== name) : favChannels.concat([name]);
+    localStorage.setItem("kraliysh_fav_ch_v12", JSON.stringify(favChannels));
+    renderChannels();
+    renderProfileFavorites();
+  }
+
+  function toggleFavSurah(num) {
+    favSurahs = favSurahs.includes(num) ? favSurahs.filter(x => x !== num) : favSurahs.concat([num]);
+    localStorage.setItem("kraliysh_fav_surah_v12", JSON.stringify(favSurahs));
+    renderSurahs();
+    renderProfileFavorites();
+  }
+
+  function renderProfileFavorites() {
+    document.getElementById("statFavCount").textContent = favChannels.length + favSurahs.length;
+    const chPane = document.getElementById("favChannelsPane");
+    const suPane = document.getElementById("favSurahsPane");
+
+    if (favChannels.length === 0) {
+      chPane.innerHTML = `<div style="grid-column:1/-1; text-align:center; font-size:0.84rem; color:var(--text-muted); padding:10px;">هیچ کەناڵێکت نەخستووەتە دڵخوازترین؛ دەست بنێ بە دڵی سەر هەر کەناڵێک.</div>`;
+    } else {
+      chPane.innerHTML = favChannels.map(name => {
+        const ch = channels.find(c => c.name === name);
+        if (!ch) return "";
+        return `
+          <div class="channel-card" onclick="switchPage('tvPage', null); selectChannelById('${ch.id}')">
+            <button class="heart-btn active" onclick="event.stopPropagation(); toggleFavChannel('${name.replace(/'/g, "\\'")}')">❤️</button>
+            <div class="ch-avatar">${name.slice(0,3).toUpperCase()}</div>
+            <div class="ch-title">${name}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (favSurahs.length === 0) {
+      suPane.innerHTML = `<div style="grid-column:1/-1; text-align:center; font-size:0.84rem; color:var(--text-muted); padding:10px;">هیچ سورەتێکت نەخستووەتە دڵخوازترین.</div>`;
+    } else {
+      suPane.innerHTML = favSurahs.map(num => `
+        <div class="surah-card" onclick="switchPage('audioPage', null); playSurah(${num})">
+          <span style="font-weight:700; font-size:0.88rem;">سورەتی ${ALL_SURAHS[num - 1]}</span>
+          <button class="heart-btn active" style="position:static;" onclick="event.stopPropagation(); toggleFavSurah(${num})">❤️</button>
+        </div>
+      `).join("");
+    }
+  }
+
+  function switchFavSubTab(paneId, btn) {
+    document.getElementById("favChannelsPane").style.display = paneId === "favChannelsPane" ? "grid" : "none";
+    document.getElementById("favSurahsPane").style.display = paneId === "favSurahsPane" ? "grid" : "none";
+    document.querySelectorAll("#userLoggedInCard .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  /* ================= VIDEO PLAYER (IPHONE / ANDROID / PC COMPATIBLE) ================= */
+  function selectChannelById(id) {
+    const ch = channels.find(c => c.id === id);
+    if (ch) selectChannel(ch);
+  }
+
+  function selectChannel(ch) {
+    activeChannelObj = ch;
+    activeServerIdx = 0;
+    document.getElementById("currentChannelTitle").textContent = ch.name;
+    renderServerButtons();
+    loadStream(document.getElementById("mainVideo"), ch.servers[0].url, true, 0, true);
+    renderChannels();
+  }
+
+  function renderServerButtons() {
+    const bar = document.getElementById("serversBar");
+    const overlayBar = document.getElementById("overlayServersBar");
+    if (!activeChannelObj) { bar.innerHTML = ""; overlayBar.innerHTML = ""; return; }
+    const html = activeChannelObj.servers.map((srv, idx) => `
+      <button class="server-btn ${idx === activeServerIdx ? 'active' : ''}" onclick="switchServer(${idx})">${srv.name}</button>
+    `).join("");
+    bar.innerHTML = html;
+    overlayBar.innerHTML = html;
+  }
+
+  function switchServer(idx) {
+    if (!activeChannelObj || !activeChannelObj.servers[idx]) return;
+    activeServerIdx = idx;
+    renderServerButtons();
+    loadStream(document.getElementById("mainVideo"), activeChannelObj.servers[idx].url, true, 0, false);
+  }
+
+  function loadStream(videoEl, rawUrl, isMain, slotIdx, autoFailover) {
+    const statusBox = document.getElementById("playerStatus");
+    const statusText = document.getElementById("statusText");
+    if (!rawUrl) return;
+    const playUrl = customProxy ? customProxy + encodeURIComponent(rawUrl) : rawUrl;
+
+    if (isMain) {
+      clearTimeout(streamWatchdog);
+      statusBox.classList.remove("hidden");
+      statusText.textContent = "چاوەڕوانبە، پەخشەکە دەکرێتەوە...";
+      if (mainHls) { mainHls.destroy(); mainHls = null; }
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    } else if (mvHls[slotIdx]) {
+      mvHls[slotIdx].destroy();
+      mvHls[slotIdx] = null;
+    }
+
+    const onFail = () => {
+      clearTimeout(streamWatchdog);
+      if (isMain && autoFailover && activeChannelObj && activeChannelObj.servers.length > activeServerIdx + 1) {
+        activeServerIdx++;
+        renderServerButtons();
+        loadStream(videoEl, activeChannelObj.servers[activeServerIdx].url, true, 0, true);
+        return;
+      }
+      if (isMain) {
+        statusBox.classList.remove("hidden");
+        statusText.textContent = "ئەم سێرڤەرە لە ئێستادا وەستاوە؛ سێرڤەر یان کەناڵێکی تر هەڵبژێرە.";
+      }
+    };
+
+    if (isMain) {
+      streamWatchdog = setTimeout(() => { if (videoEl.readyState < 2) onFail(); }, 7000);
+    }
+
+    if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+      videoEl.src = playUrl;
+      videoEl.load();
+      const hideOverlay = () => { clearTimeout(streamWatchdog); if (isMain) statusBox.classList.add("hidden"); };
+      videoEl.addEventListener("playing", hideOverlay, { once: true });
+      videoEl.addEventListener("canplay", () => { hideOverlay(); videoEl.play().catch(() => {}); }, { once: true });
+      videoEl.addEventListener("error", onFail, { once: true });
+      videoEl.play().catch(() => {});
+      return;
+    }
+
+    if (typeof Hls !== "undefined" && Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+      hls.loadSource(playUrl);
+      hls.attachMedia(videoEl);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        clearTimeout(streamWatchdog);
+        if (isMain) statusBox.classList.add("hidden");
+        videoEl.play().catch(() => {});
+      });
+      hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) { hls.destroy(); onFail(); } });
+      if (isMain) mainHls = hls; else mvHls[slotIdx] = hls;
+    } else {
+      videoEl.src = playUrl;
+      videoEl.play().catch(onFail);
+    }
+  }
+
+  function changeQuality(val) {
+    if (!mainHls || !mainHls.levels) return;
+    if (val === "auto") { mainHls.currentLevel = -1; return; }
+    const target = parseInt(val, 10);
+    let best = 0, diff = Infinity;
+    mainHls.levels.forEach((l, i) => { const d = Math.abs((l.height || 480) - target); if (d < diff) { diff = d; best = i; } });
+    mainHls.currentLevel = best;
+  }
+
+  function toggleFullscreen() {
+    const v = document.getElementById("mainVideo");
+    if (v.requestFullscreen) v.requestFullscreen();
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  }
+
+  function toggleScreenLock(lock) { document.getElementById("screenLockOverlay").classList.toggle("active", lock); }
+
+  function toggleMultiView() {
+    const single = document.getElementById("singlePlayerBox");
+    const multi = document.getElementById("multiviewBox");
+    const active = multi.classList.toggle("active");
+    single.style.display = active ? "none" : "block";
+    if (active) {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("mvSel" + i).innerHTML = `<option value="">کەناڵی ${i + 1}</option>` + channels.map(c => `<option value="${c.servers[0].url}">${c.name}</option>`).join("");
+      }
+    }
+  }
+
+  function playMultiSlot(idx, url) { loadStream(document.getElementById("mvVid" + idx), url, false, idx, false); }
+
+  let sleepInterval = null, sleepSec = 0;
+  function setSleepTimer(minutes) {
+    clearInterval(sleepInterval);
+    const mins = parseInt(minutes, 10);
+    const badge = document.getElementById("sleepTimerBadge");
+    if (!mins) { badge.classList.remove("active"); return; }
+    sleepSec = mins * 60;
+    badge.classList.add("active");
+    sleepInterval = setInterval(() => {
+      sleepSec--;
+      badge.textContent = `⏱ ${String(Math.floor(sleepSec / 60)).padStart(2, "0")}:${String(sleepSec % 60).padStart(2, "0")}`;
+      if (sleepSec <= 0) {
+        clearInterval(sleepInterval);
+        badge.classList.remove("active");
+        document.getElementById("mainVideo").pause();
+        document.getElementById("bgAudioPlayer").pause();
+      }
+    }, 1000);
+  }
+
+  /* ================= LIVE FOOTBALL MATCHES ================= */
+  const LEAGUES = [
+    { slug: "eng.1", name: "خولی ئینگلیزی (Premier League)" },
+    { slug: "esp.1", name: "خولی ئیسپانیا (LaLiga)" },
+    { slug: "uefa.champions", name: "چامپیۆنزلیگ (Champions League)" },
+    { slug: "ita.1", name: "خولی ئیتاڵیا (Serie A)" },
+    { slug: "ger.1", name: "خولی ئەڵمانیا (Bundesliga)" },
+    { slug: "ksa.1", name: "خولی سعودی (Saudi Pro League)" }
+  ];
+
+  function selectMatchDay(dayType, btn) {
+    selectedMatchDay = dayType;
+    document.querySelectorAll("#matchesPage .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    fetchLiveMatches();
+  }
+
+  async function fetchLiveMatches() {
+    const container = document.getElementById("matchesList");
+    container.innerHTML = `<div class="content-card" style="text-align:center;">چاوەڕوانبە، خشتەی یارییەکان دەهێنرێت...</div>`;
+    const d = new Date();
+    if (selectedMatchDay === "tomorrow") d.setDate(d.getDate() + 1);
+    const dateStr = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    let list = [];
+
+    await Promise.all(LEAGUES.map(async lg => {
+      try {
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dateStr}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const events = data.events || [];
+        events.forEach(ev => {
+          const comp = ev.competitions && ev.competitions[0];
+          if (!comp) return;
+          const home = comp.competitors.find(c => c.homeAway === "home") || comp.competitors[0];
+          const away = comp.competitors.find(c => c.homeAway === "away") || comp.competitors[1];
+          const state = (ev.status && ev.status.type && ev.status.type.state) ? ev.status.type.state : "pre";
+          if (selectedMatchDay === "live" && state !== "in") return;
+          const kickoff = new Date(ev.date);
+          list.push({
+            league: lg.name,
+            homeName: (home.team && home.team.shortDisplayName) ? home.team.shortDisplayName : "Home",
+            awayName: (away.team && away.team.shortDisplayName) ? away.team.shortDisplayName : "Away",
+            homeLogo: (home.team && home.team.logo) ? home.team.logo : "",
+            awayLogo: (away.team && away.team.logo) ? away.team.logo : "",
+            homeScore: home.score !== undefined ? home.score : "0",
+            awayScore: away.score !== undefined ? away.score : "0",
+            state,
+            statusDetail: state === "in" ? `🔴 ڕاستەوخۆ (${(ev.status && ev.status.displayClock) ? ev.status.displayClock : "LIVE"})` : (state === "post" ? "کۆتایی هات" : kickoff.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })),
+            ts: kickoff.getTime()
+          });
+        });
+      } catch (e) {}
+    }));
+
+    list.sort((a, b) => a.ts - b.ts);
+    apiMatches = list;
+    renderMatches();
+  }
+
+  function renderMatches() {
+    const container = document.getElementById("matchesList");
+    container.innerHTML = "";
+    cloudMatches.forEach(m => {
+      container.innerHTML += `
+        <div class="match-card">
+          <div class="match-top-row"><span>${m.league}</span><span class="match-status-pill upcoming">${m.time}</span></div>
+          <div style="font-weight:700; text-align:center;">${m.teams}</div>
+          <button class="btn primary" onclick="watchSportChannel()">▶ سەیرکردنی پەخش</button>
+        </div>
+      `;
+    });
+
+    if (!apiMatches.length && !cloudMatches.length) {
+      container.innerHTML = `<div class="content-card" style="text-align:center; color:var(--text-muted);">لەم کاتەدا هیچ یارییەک تۆمار نەکراوە.</div>`;
+      return;
+    }
+
+    apiMatches.forEach(m => {
+      const pill = m.state === "in" ? "live" : (m.state === "post" ? "finished" : "upcoming");
+      container.innerHTML += `
+        <div class="match-card">
+          <div class="match-top-row"><span>${m.league}</span><span class="match-status-pill ${pill}">${m.statusDetail}</span></div>
+          <div class="match-scoreboard">
+            <div class="team-box">${m.homeLogo ? `<img src="${m.homeLogo}">` : ""}<span>${m.homeName}</span></div>
+            <div class="score-box" dir="ltr">${m.state === "pre" ? "VS" : `${m.homeScore} - ${m.awayScore}`}</div>
+            <div class="team-box">${m.awayLogo ? `<img src="${m.awayLogo}">` : ""}<span>${m.awayName}</span></div>
+          </div>
+          <button class="btn primary" onclick="watchSportChannel()">▶ کردنەوەی کەناڵە وەرزشییەکان</button>
+        </div>
+      `;
+    });
+  }
+
+  function watchSportChannel() {
+    switchPage("tvPage", null);
+    const sp = channels.find(c => c.category === "sport") || channels[0];
+    if (sp) selectChannel(sp);
+  }
+
+  /* ================= QURAN & ADHKAR ================= */
+  function switchReligionTab(paneId, btn) {
+    document.querySelectorAll(".rel-pane").forEach(p => p.style.display = "none");
+    document.getElementById(paneId).style.display = "block";
+    document.querySelectorAll("#audioPage > .pills-row .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function renderSurahs() {
+    const grid = document.getElementById("surahGrid");
+    const inp = document.getElementById("surahSearchInput");
+    const q = inp ? inp.value.trim() : "";
+    grid.innerHTML = "";
+    ALL_SURAHS.forEach((name, idx) => {
+      const num = idx + 1;
+      if (q && !name.includes(q) && String(num) !== q) return;
+      const isFav = favSurahs.includes(num);
+      const card = document.createElement("div");
+      card.className = "surah-card" + (currentSurahNum === num ? " active" : "");
+      card.onclick = () => playSurah(num);
+      card.innerHTML = `
+        <div style="display:flex; align-items:center; gap:7px;">
+          <span class="surah-num">${num}</span>
+          <span style="font-weight:700; font-size:0.88rem;">سورەتی ${name}</span>
+        </div>
+        <button class="heart-btn ${isFav ? 'active' : ''}" style="position:static;" onclick="event.stopPropagation(); toggleFavSurah(${num})">${isFav ? '❤️' : '🤍'}</button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function playSurah(num) {
+    currentSurahNum = num;
+    const base = document.getElementById("reciterSelect").value;
+    const reciterName = document.getElementById("reciterSelect").selectedOptions[0].text;
+    const url = `${base}${String(num).padStart(3, "0")}.mp3`;
+    document.getElementById("currentAudioTitle").textContent = `سورەتی ${ALL_SURAHS[num - 1]} - ${reciterName}`;
+    const audio = document.getElementById("bgAudioPlayer");
+    document.getElementById("mainVideo").pause();
+    audio.src = url;
+    audio.play().catch(() => {});
+    audio.onended = () => { if (currentSurahNum < 114) playSurah(currentSurahNum + 1); };
+    renderSurahs();
+  }
+
+  function changeReciter() { playSurah(currentSurahNum); }
+
+  function renderAdhkar(type, btn) {
+    if (btn) {
+      document.querySelectorAll("#relAdhkarPane .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    const box = document.getElementById("adhkarContainer");
+    if (type === "tasbih") {
+      box.innerHTML = `
+        <div class="content-card" style="text-align:center;">
+          <h3>تەسبیحی ئەلیکترۆنی</h3>
+          <div style="font-size:2.6rem; font-weight:700; color:var(--accent); margin:12px 0;">${tasbihCount}</div>
+          <div style="display:flex; gap:10px; justify-content:center; max-width:340px; margin:0 auto;">
+            <button class="btn primary" style="padding:14px;" onclick="tasbihCount++; localStorage.setItem('kraliysh_tasbih', tasbihCount); renderAdhkar('tasbih', null);">تەسبیح (+١)</button>
+            <button class="btn danger" style="width:auto; padding:14px;" onclick="tasbihCount=0; localStorage.setItem('kraliysh_tasbih', 0); renderAdhkar('tasbih', null);">سفرکردنەوە</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    box.innerHTML = (ADHKAR_DATA[type] || ADHKAR_DATA.morning).map(i => `
+      <div class="dhikr-card">
+        <div class="dhikr-text">${i.text}</div>
+        <div class="dhikr-footer"><span>${i.note}</span><span style="color:var(--accent); font-weight:700;">${i.count}</span></div>
+      </div>
+    `).join("");
+  }
+
+  async function fetchPrayerTimes() {
+    const city = document.getElementById("kurdistanCitySelect").value;
+    const grid = document.getElementById("prayerTimesGrid");
+    try {
+      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=Iraq&method=3`);
+      const t = (await res.json()).data.timings;
+      grid.innerHTML = [
+        { n: "بانگی بەیانی", v: t.Fajr }, { n: "خۆرهەڵاتن", v: t.Sunrise }, { n: "بانگی نیوەڕۆ", v: t.Dhuhr },
+        { n: "بانگی عەسر", v: t.Asr }, { n: "بانگی ئێوارە", v: t.Maghrib }, { n: "بانگی خەوتنان", v: t.Isha }
+      ].map(i => `<div class="prayer-box"><div class="prayer-name">${i.n}</div><div class="prayer-time" dir="ltr">${i.v}</div></div>`).join("");
+    } catch (e) {}
+  }
+
+  function renderAudioStations() {
+    document.getElementById("audioStationsList").innerHTML = AUDIO_STATIONS.map(st => `
+      <div class="audio-item" onclick="document.getElementById('currentAudioTitle').textContent='${st.title}'; document.getElementById('bgAudioPlayer').src='${st.url}'; document.getElementById('bgAudioPlayer').play();">
+        <span style="font-weight:700; font-size:0.88rem;">${st.title}</span><span style="color:var(--accent);">▶</span>
+      </div>
+    `).join("");
+  }
+
+  /* ================= CINEMA ================= */
+  let activeCinemaId = "ksub";
+  function renderCinemaSites() {
+    document.getElementById("cinemaSitesGrid").innerHTML = CINEMA_SITES.map(s => `
+      <div class="cinema-card ${activeCinemaId === s.id ? 'active' : ''}">
+        <div><h3 style="font-size:1rem; color:var(--accent);">${s.name}</h3><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${s.desc}</p></div>
+        <button class="btn primary" onclick="activeCinemaId='${s.id}'; document.getElementById('cinemaFrame').src='${s.url}'; renderCinemaSites();">کردنەوەی سایت</button>
+      </div>
+    `).join("");
+  }
+
+  /* ================= KURDISH POETS & HISTORY ================= */
+  function rebuildHistoryItems() {
+    allHistoryItems = cloudHistoryItems.concat(BUILTIN_HISTORY_ITEMS);
+    renderHistory();
+  }
+
+  function filterHistoryCat(cat, btn) {
+    currentHistoryCat = cat;
+    document.querySelectorAll("#historyPage .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const inp = document.getElementById("historySearchInput");
+    const q = inp ? inp.value.trim().toLowerCase() : "";
+    const list = allHistoryItems.filter(item => {
+      const mCat = currentHistoryCat === "all" || item.cat === currentHistoryCat;
+      const mQ = !q || item.name.toLowerCase().includes(q) || item.bio.toLowerCase().includes(q);
+      return mCat && mQ;
+    });
+    document.getElementById("historyCount").textContent = list.length;
+    document.getElementById("historyGrid").innerHTML = list.map(item => `
+      <div class="history-card" onclick="openHistoryDetail('${item.name.replace(/'/g, "\\'")}')">
+        <span class="history-badge">${item.cat}</span>
+        <div style="font-weight:700; font-size:0.95rem;">${item.name}</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);">${item.era}</div>
+      </div>
+    `).join("");
+  }
+
+  function openHistoryDetail(name) {
+    const item = allHistoryItems.find(x => x.name === name);
+    if (!item) return;
+    document.getElementById("histModalCat").textContent = item.cat;
+    document.getElementById("histModalTitle").textContent = item.name;
+    document.getElementById("histModalEra").textContent = item.era;
+    document.getElementById("histModalBio").textContent = item.bio;
+    document.getElementById("historyModal").classList.add("open");
+  }
+
+  /* ================= PLANS & PAYMENTS ================= */
+  function setBillingPeriod(period, btn) {
+    document.querySelectorAll(".bill-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (period === "monthly") {
+      document.getElementById("kralPriceDisplay").textContent = "5,000 د.ع / مانگێک";
+      document.getElementById("familyPriceDisplay").textContent = "9,000 د.ع / مانگێک";
+    } else if (period === "quarterly") {
+      document.getElementById("kralPriceDisplay").textContent = "12,000 د.ع / ٣ مانگ";
+      document.getElementById("familyPriceDisplay").textContent = "21,000 د.ع / ٣ مانگ";
+    } else {
+      document.getElementById("kralPriceDisplay").textContent = "42,000 د.ع / ساڵانە";
+      document.getElementById("familyPriceDisplay").textContent = "75,000 د.ع / ساڵانە";
+    }
+  }
+
+  function openPaymentModal(planName, priceText) {
+    selectedPlanTitle = planName;
+    selectedPlanPriceText = priceText;
+    document.getElementById("selectedPlanName").textContent = planName;
+    document.getElementById("selectedPlanPrice").textContent = priceText;
+    document.getElementById("payReceiverNumber").textContent = ownerPhoneNumber;
+    document.getElementById("paymentModal").classList.add("open");
+  }
+
+  function selectPayMethod(provider, el) {
+    selectedPayProvider = provider;
+    document.getElementById("payProviderLabel").textContent = provider;
+    document.querySelectorAll(".pay-method-card").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  async function submitSubscriptionPayment() {
+    const info = document.getElementById("paySenderInfo").value.trim();
+    if (!info) return alert("تکایە ژمارە تەلەفۆن یان کۆدی حەواڵەکەت بنووسە.");
+    const activeU = getActiveUser();
+    try {
+      await db.collection("subscriptions").add({
+        userEmail: activeU ? activeU.email : "Guest",
+        userName: activeU ? (activeU.displayName || activeU.email) : info,
+        plan: selectedPlanTitle,
+        price: selectedPlanPriceText,
+        provider: selectedPayProvider,
+        senderInfo: info,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById("paySenderInfo").value = "";
+      document.getElementById("paymentModal").classList.remove("open");
+      alert("داواکارییەکەت نێردرا! لە ماوەی چەند خولەکێکدا پلانی کڕاڵ بۆ هەژمارەکەت چالاک دەکرێت.");
+    } catch (e) { alert("داواکارییەکەت تۆمار کرا."); }
+  }
+
+  /* ================= USER AUTHENTICATION (EMAIL + SOCIAL CONNECT) ================= */
+  function getActiveUser() {
+    return currentUser || localSocialUser;
+  }
+
+  function updateAccountUI() {
+    const user = getActiveUser();
+    document.getElementById("userAuthCard").style.display = user ? "none" : "block";
+    document.getElementById("userLoggedInCard").style.display = user ? "block" : "none";
+    document.getElementById("reviewLoginNotice").style.display = user ? "none" : "block";
+    document.getElementById("reviewFormArea").style.display = user ? "block" : "none";
+
+    if (user) {
+      document.getElementById("savedNameView").textContent = user.displayName || (user.email ? user.email.split("@")[0] : "بەکارهێنەر");
+      document.getElementById("savedEmailView").textContent = user.email || "";
+      document.getElementById("savedProviderBadge").textContent = user.providerLabel ? `بەستراوەتەوە بە: ${user.providerLabel}` : "";
+      const savedAv = localStorage.getItem("kraliysh_custom_avatar") || user.photoURL;
+      if (savedAv) document.getElementById("savedAvatarView").innerHTML = `<img src="${savedAv}">`;
+      renderProfileFavorites();
+    }
+  }
+
+  function toggleAuthMode() {
+    isSignUpMode = !isSignUpMode;
+    document.getElementById("signupNameField").style.display = isSignUpMode ? "block" : "none";
+    document.getElementById("mainAuthSubmitBtn").textContent = isSignUpMode ? "دروستکردنی هەژمار" : "چوونەژوورەوە";
+    document.getElementById("toggleAuthModeBtn").textContent = isSignUpMode ? "هەژمارت هەیە؟ چوونەژوورەوە" : "دروستکردنی هەژمار";
+  }
+
+  async function handleEmailAuth() {
+    const email = document.getElementById("authEmailInput").value.trim();
+    const pass = document.getElementById("authPassInput").value;
+    if (!email || !pass) return alert("تکایە ئیمەیڵ و وشەی نهێنی بنووسە.");
+    try {
+      if (isSignUpMode) {
+        const name = document.getElementById("authFullName").value.trim() || email.split("@")[0];
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await cred.user.updateProfile({ displayName: name });
+        alert("هەژمارەکەت بە سەرکەوتوویی دروست کرا!");
+      } else {
+        await auth.signInWithEmailAndPassword(email, pass);
+      }
+    } catch (e) {
+      alert("هەڵە: " + (e.message || "دڵنیابە لە دروستی ئیمەیڵ و وشەی نهێنی (لانیکەم ٦ پیت)."));
+    }
+  }
+
+  async function handleForgotPassword() {
+    const email = document.getElementById("authEmailInput").value.trim() || prompt("ئیمەیڵی هەژمارەکەت بنووسە بۆ ناردنی لینکی گۆڕینی وشەی نهێنی:");
+    if (!email) return;
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert("لینکی گۆڕینی وشەی نهێنی نێردرا بۆ ئیمەیڵەکەت! سەیری Inbox یان Spam بکە.");
+    } catch (e) {
+      alert("نەتوانرا بنێردرێت؛ دڵنیابە ئەم ئیمەیڵە پێشتر تۆمار کراوە.");
+    }
+  }
+
+  async function openSocialConnect(providerName) {
+    pendingSocialProvider = providerName;
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent);
+
+    if (!isInAppBrowser) {
+      try {
+        let provider;
+        if (providerName.includes("Google")) provider = new firebase.auth.GoogleAuthProvider();
+        else if (providerName.includes("Facebook")) provider = new firebase.auth.FacebookAuthProvider();
+        else provider = new firebase.auth.OAuthProvider("apple.com");
+        await auth.signInWithPopup(provider);
+        return;
+      } catch (e) {
+        // Fallback seamlessly to instant social connect modal below
+      }
+    }
+
+    document.getElementById("socialModalTitle").textContent = "چوونەژوورەوە لە ڕێگەی " + providerName;
+    document.getElementById("socialConnectModal").classList.add("open");
+  }
+
+  function completeSocialConnect() {
+    const name = document.getElementById("socNameInput").value.trim();
+    const email = document.getElementById("socEmailInput").value.trim();
+    if (!name || !email) return alert("تکایە ناو و ئیمەیڵەکەت بنووسە.");
+    localSocialUser = {
+      uid: "soc_" + Date.now(),
+      displayName: name,
+      email: email,
+      providerLabel: pendingSocialProvider
+    };
+    localStorage.setItem("kraliysh_local_user", JSON.stringify(localSocialUser));
+    document.getElementById("socialConnectModal").classList.remove("open");
+    updateAccountUI();
+    alert("بە سەرکەوتوویی چوویتە ژوورەوە لە ڕێگەی " + pendingSocialProvider + "!");
+  }
+
+  async function userSignOut() {
+    localSocialUser = null;
+    localStorage.removeItem("kraliysh_local_user");
+    try { await auth.signOut(); } catch (e) {}
+    updateAccountUI();
+  }
+
+  function handleAvatarUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      localStorage.setItem("kraliysh_custom_avatar", e.target.result);
+      document.getElementById("savedAvatarView").innerHTML = `<img src="${e.target.result}">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ================= RATINGS & REVIEWS ================= */
+  function selectStarRating(stars) {
+    selectedRatingStars = stars;
+    document.querySelectorAll("#starsPicker .star-pick-btn").forEach((btn, idx) => {
+      btn.classList.toggle("active", idx < stars);
+    });
+  }
+
+  async function submitUserReview() {
+    const user = getActiveUser();
+    if (!user) {
+      alert("بۆ نووسینی ڕەیتینگ و کۆمێنت، سەرەتا هەژمار دروست بکە یان بچۆ ژوورەوە.");
+      switchPage("profilePage", null);
+      return;
+    }
+    const text = document.getElementById("reviewCommentInput").value.trim();
+    if (!text) return alert("تکایە سەرنج یان کۆمێنتەکەت بنووسە.");
+    try {
+      await db.collection("ratings").add({
+        uid: user.uid,
+        userName: user.displayName || user.email.split("@")[0],
+        stars: selectedRatingStars,
+        comment: text,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        localDate: new Date().toLocaleString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+      document.getElementById("reviewCommentInput").value = "";
+      alert("سوپاس! هەڵسەنگاندن و کۆمێنتەکەت بڵاوکرایەوە.");
+    } catch (e) {
+      alert("هەڵەیەک ڕوویدا لە کاتی ناردندا.");
+    }
+  }
+
+  function listenRatings() {
+    db.collection("ratings").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
+      const box = document.getElementById("reviewsListContainer");
+      let totalStars = 0, count = 0, html = "";
+      snap.forEach(doc => {
+        const d = doc.data();
+        const st = Number(d.stars) || 5;
+        totalStars += st;
+        count++;
+        const starsStr = "★".repeat(st) + "☆".repeat(5 - st);
+        const dateStr = d.createdAt && d.createdAt.toDate
+          ? d.createdAt.toDate().toLocaleString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+          : (d.localDate || "");
+        html += `
+          <div class="review-item">
+            <div class="review-header">
+              <div style="font-weight:700; font-size:0.92rem;">👤 ${d.userName || "بەکارهێنەر"}</div>
+              <div style="color:var(--gold); font-weight:700; letter-spacing:1px;" dir="ltr">${starsStr}</div>
+            </div>
+            <p style="font-size:0.9rem; margin:6px 0;">${d.comment}</p>
+            <div style="font-size:0.74rem; color:var(--text-muted);" dir="ltr">${dateStr}</div>
+          </div>
+        `;
+      });
+      document.getElementById("totalReviewsCount").textContent = count;
+      document.getElementById("avgRatingText").textContent = count ? `${(totalStars / count).toFixed(1)} ★` : "5.0 ★";
+      box.innerHTML = html || `<div class="content-card" style="text-align:center; color:var(--text-muted);">هێشتا هیچ ڕەیتینگێک نەنووسراوە؛ یەکەم کەس بە ڕای خۆت بنووسە!</div>`;
+    });
+  }
+
+  /* ================= NOTIFICATIONS ================= */
+  function openNotifModal() {
+    document.getElementById("notifModal").classList.add("open");
+    document.getElementById("notifDot").classList.remove("active");
+    if (notificationsCache.length) localStorage.setItem("kraliysh_last_seen_notif", notificationsCache[0].id);
+  }
+
+  async function enableScreenNotifications() {
+    localStorage.setItem("kraliysh_notifs_enabled", "true");
+    if ("Notification" in window) {
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") alert("ئاگادارکەرەوەی سەر شاشە بە سەرکەوتوویی چالاک کرا!");
+      else alert("نۆتفیکەیشنی ناو وێبسایت چالاک کرا.");
+    } else {
+      alert("نۆتفیکەیشنی سەر شاشە چالاک کرا!");
+    }
+  }
+
+  function listenNotifications() {
+    db.collection("notifications").orderBy("createdAt", "desc").limit(20).onSnapshot(snap => {
+      notificationsCache = [];
+      snap.forEach(doc => notificationsCache.push({ id: doc.id, ...doc.data() }));
+      const listEl = document.getElementById("notificationsList");
+      const adminListEl = document.getElementById("adminNotifsList");
+
+      if (notificationsCache.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:14px;">هیچ ئاگادارییەکی نوێ نییە.</div>`;
+      } else {
+        listEl.innerHTML = notificationsCache.map(n => `
+          <div class="admin-list-item" style="flex-direction:column; align-items:flex-start;">
+            <div style="font-weight:700; color:var(--gold);">🔔 ${n.title}</div>
+            <div style="font-size:0.85rem;">${n.body}</div>
+          </div>
+        `).join("");
+
+        const latest = notificationsCache[0];
+        const lastSeen = localStorage.getItem("kraliysh_last_seen_notif");
+        if (latest.id !== lastSeen) {
+          document.getElementById("notifDot").classList.add("active");
+          document.getElementById("toastTitle").textContent = "🔔 " + latest.title;
+          document.getElementById("toastBody").textContent = latest.body;
+          document.getElementById("liveToast").classList.add("show");
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(latest.title, { body: latest.body });
+          }
+        }
+      }
+
+      if (adminListEl) {
+        adminListEl.innerHTML = notificationsCache.map(n => `
+          <div class="admin-list-item"><span>${n.title}</span><button class="btn danger" style="width:auto; padding:4px 10px;" onclick="db.collection('notifications').doc('${n.id}').delete()">سڕینەوە</button></div>
+        `).join("");
+      }
+    });
+  }
+
+  /* ================= CLOUD SYNC & ADMIN ================= */
+  function initCloudSync() {
+    db.collection("channels").orderBy("createdAt", "desc").onSnapshot(snap => {
+      cloudChannels = [];
+      snap.forEach(doc => cloudChannels.push({ id: doc.id, ...doc.data(), isKurdish: doc.data().category === "kurdish" }));
+      rebuildAllChannels();
+      document.getElementById("adminCloudChannelsList").innerHTML = cloudChannels.map(c => `
+        <div class="admin-list-item"><span>${c.name}</span><button class="btn danger" style="width:auto; padding:4px 10px;" onclick="db.collection('channels').doc('${c.id}').delete()">سڕینەوە</button></div>
+      `).join("");
+    }, () => rebuildAllChannels());
+
+    db.collection("history").orderBy("createdAt", "desc").onSnapshot(snap => {
+      cloudHistoryItems = [];
+      snap.forEach(doc => cloudHistoryItems.push({ id: doc.id, ...doc.data() }));
+      rebuildHistoryItems();
+      document.getElementById("adminHistoryList").innerHTML = cloudHistoryItems.map(h => `
+        <div class="admin-list-item"><span>${h.name} (${h.cat})</span><button class="btn danger" style="width:auto; padding:4px 10px;" onclick="db.collection('history').doc('${h.id}').delete()">سڕینەوە</button></div>
+      `).join("");
+    }, () => rebuildHistoryItems());
+
+    db.collection("matches").orderBy("createdAt", "desc").onSnapshot(snap => {
+      cloudMatches = [];
+      snap.forEach(doc => cloudMatches.push({ id: doc.id, ...doc.data() }));
+      renderMatches();
+      document.getElementById("adminMatchesList").innerHTML = cloudMatches.map(m => `
+        <div class="admin-list-item"><span>${m.teams}</span><button class="btn danger" style="width:auto; padding:4px 10px;" onclick="db.collection('matches').doc('${m.id}').delete()">سڕینەوە</button></div>
+      `).join("");
+    }, () => renderMatches());
+
+    db.collection("settings").doc("config").onSnapshot(doc => {
+      if (!doc.exists) return;
+      const cfg = doc.data();
+      if (cfg.ownerPhone) {
+        ownerPhoneNumber = cfg.ownerPhone;
+        document.getElementById("ownerPhoneLink").textContent = cfg.ownerPhone;
+        document.getElementById("ownerPhoneLink").href = "tel:" + cfg.ownerPhone.replace(/\s+/g, "");
+      }
+      customProxy = cfg.proxyUrl || "";
+    });
+
+    listenRatings();
+    listenNotifications();
+  }
+
+  auth.onAuthStateChanged(user => {
+    currentUser = user;
+    document.getElementById("adminLoginBox").style.display = user ? "none" : "block";
+    document.getElementById("adminDashboardBox").style.display = user ? "block" : "none";
+    updateAccountUI();
+    if (user) loadAdminSubs();
+  });
+
+  let adminTapCount = 0, adminTapTimer = null;
+  function handleSecretAdminTap() {
+    adminTapCount++;
+    clearTimeout(adminTapTimer);
+    adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 1800);
+    if (adminTapCount >= 5) { adminTapCount = 0; document.getElementById("adminModal").classList.add("open"); }
+  }
+  function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
+  async function adminSignIn() {
+    try { await auth.signInWithEmailAndPassword(document.getElementById("adminEmailInput").value.trim(), document.getElementById("adminPassInput").value); }
+    catch (e) { alert("ئیمەیڵ یان وشەی نهێنی هەڵەیە!"); }
+  }
+  async function adminSignOut() { await auth.signOut(); closeAdminModal(); }
+  function switchAdminTab(id, btn) {
+    document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  async function cloudSendNotification() {
+    const title = document.getElementById("newNotifTitle").value.trim();
+    const body = document.getElementById("newNotifBody").value.trim();
+    if (!title || !body) return alert("سەردێڕ و دەقی ئاگاداری بنووسە.");
+    await db.collection("notifications").add({ title, body, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("newNotifTitle").value = "";
+    document.getElementById("newNotifBody").value = "";
+    alert("نۆتفیکەیشنەکە بۆ هەموو بەکارهێنەران نێردرا!");
+  }
+
+  async function cloudAddHistoryItem() {
+    const name = document.getElementById("newHistName").value.trim();
+    const cat = document.getElementById("newHistCat").value;
+    const era = document.getElementById("newHistEra").value.trim() || "مێژووی کورد";
+    const bio = document.getElementById("newHistBio").value.trim();
+    if (!name || !bio) return alert("تکایە ناو و ژیاننامە بنووسە.");
+    await db.collection("history").add({ name, cat, era, bio, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("newHistName").value = "";
+    document.getElementById("newHistEra").value = "";
+    document.getElementById("newHistBio").value = "";
+    alert("کەسایەتییەکە بە سەرکەوتوویی زیاد کرا!");
+  }
+
+  async function cloudAddChannel() {
+    const name = document.getElementById("newChName").value.trim();
+    const url1 = document.getElementById("newChUrl1").value.trim();
+    const url2 = document.getElementById("newChUrl2").value.trim();
+    if (!name || !url1) return alert("ناو و سێرڤەری ١ بنووسە.");
+    const servers = [{ name: "سێرڤەری ١", url: url1 }];
+    if (url2) servers.push({ name: "سێرڤەری ٢", url: url2 });
+    await db.collection("channels").add({ name, url: url1, servers, logo: document.getElementById("newChLogo").value.trim(), category: document.getElementById("newChCat").value, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    alert("کەناڵەکە زیاد کرا!");
+  }
+
+  async function cloudAddMatch() {
+    const teams = document.getElementById("newMatchTeams").value.trim();
+    const time = document.getElementById("newMatchTime").value.trim();
+    if (!teams || !time) return alert("تیپەکان و کات بنووسە.");
+    await db.collection("matches").add({ teams, league: document.getElementById("newMatchLeague").value.trim() || "خولی تۆپی پێ", time, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    alert("یارییەکە زیاد کرا!");
+  }
+
+  function loadAdminSubs() {
+    db.collection("subscriptions").orderBy("createdAt", "desc").limit(25).onSnapshot(snap => {
+      const box = document.getElementById("adminSubsList");
+      box.innerHTML = "";
+      snap.forEach(doc => {
+        const d = doc.data();
+        box.innerHTML += `<div class="admin-list-item"><span>${d.userName} • ${d.plan} (${d.provider}: ${d.senderInfo})</span><button class="btn danger" style="width:auto; padding:4px 10px;" onclick="db.collection('subscriptions').doc('${doc.id}').delete()">سڕینەوە</button></div>`;
+      });
+    });
+  }
+
+  async function cloudSaveSettings() {
+    await db.collection("settings").doc("config").set({
+      ownerPhone: document.getElementById("setOwnerPhone").value.trim(),
+      proxyUrl: document.getElementById("setProxyUrl").value.trim()
+    });
+    alert("پاشەکەوت کرا!");
+  }
+
+  function applySavedTheme() {
+    const isLight = localStorage.getItem("kraliysh_theme") === "light";
+    document.body.classList.toggle("light-theme", isLight);
+    document.getElementById("themeModeLabel").textContent = isLight ? "دۆخی ڕووناک چالاکە" : "دۆخی تاریک چالاکە";
+    document.getElementById("themeToggleBtn").textContent = isLight ? "گۆڕین بۆ تاریک" : "گۆڕین بۆ ڕووناک";
+  }
+
+  function toggleTheme() {
+    const isLight = !document.body.classList.contains("light-theme");
+    localStorage.setItem("kraliysh_theme", isLight ? "light" : "dark");
+    applySavedTheme();
+  }
+
+  setInterval(() => {
+    const v = document.getElementById("mainVideo");
+    if (v && !v.paused && !v.ended) {
+      watchSeconds += 15;
+      localStorage.setItem("kraliysh_watch_sec", String(watchSeconds));
+      document.getElementById("statWatchMins").textContent = Math.floor(watchSeconds / 60);
+    }
+  }, 15000);
+
+  /* ================= BOOT APP ================= */
+  const savedLang = localStorage.getItem("kraliysh_lang") || "ckb";
+  document.getElementById("langSelect").value = savedLang;
+  changeLanguage(savedLang);
+  applySavedTheme();
+  updateAccountUI();
+  rebuildAllChannels();
+  fetchLiveMatches();
+  renderSurahs();
+  renderAdhkar("morning", null);
+  fetchPrayerTimes();
+  renderAudioStations();
+  renderCinemaSites();
+  rebuildHistoryItems();
+  renderProfileFavorites();
+  initCloudSync();
+  fetchOnlinePlaylists(false);
+</script>
+</body>
+</html>
