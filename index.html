@@ -2566,17 +2566,49 @@
     () => fetchOnlinePlaylists(false)
   ];
   bootSteps.forEach(fn => { try { fn(); } catch (e) {} });
-    /* ================= VISITOR ANALYTICS & TRACKING ================= */
+
+  /* ================= VISITOR ANALYTICS & TRACKING ================= */
   let currentVisitDocId = null;
+
+  function guessIPhoneModel() {
+    const w = Math.min(window.screen.width, window.screen.height);
+    const h = Math.max(window.screen.width, window.screen.height);
+    const dpr = Math.round(window.devicePixelRatio || 1);
+    const key = `${w}x${h}`;
+
+    if (key === "440x956") return "iPhone 16 / 17 / 18 Pro Max";
+    if (key === "402x874" || key === "402x873") return "iPhone 16 Pro / 17 / 17 Pro / 18 Pro";
+    if (key === "420x912") return "iPhone Air";
+    if (key === "430x932") return "iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus";
+    if (key === "393x852") return "iPhone 14 Pro / 15 / 15 Pro / 16";
+    if (key === "428x926" || key === "428x928") return "iPhone 12 / 13 Pro Max / 14 Plus";
+    if (key === "390x844") return "iPhone 12 / 13 / 14 / 16e / 17e";
+    if (key === "414x896") return dpr >= 3 ? "iPhone XS Max / 11 Pro Max" : "iPhone XR / 11";
+    if (key === "375x812") return "iPhone X / XS / 11 Pro / 12-13 mini";
+    if (key === "360x780") return "iPhone 12 / 13 mini";
+    if (key === "414x736") return "iPhone 6+ / 7+ / 8+";
+    if (key === "375x667") return "iPhone 6 / 7 / 8 / SE (2-3)";
+    if (key === "320x568") return "iPhone 5 / SE (1)";
+    if (key === "466x678" || key === "626x890") return "iPhone Duo";
+    return `iPhone (${w}×${h})`;
+  }
 
   function detectVisitorDevice() {
     const ua = navigator.userAgent || "";
     let os = "ئامێری تر";
-    if (/iPhone/i.test(ua)) os = "iPhone (iOS)";
-    else if (/iPad/i.test(ua)) os = "iPad (iOS)";
-    else if (/Android/i.test(ua)) os = "Android";
-    else if (/Windows/i.test(ua)) os = "Windows PC";
-    else if (/Mac/i.test(ua)) os = "Mac";
+    if (/iPhone/i.test(ua)) {
+      os = guessIPhoneModel();
+    } else if (/iPad/i.test(ua)) {
+      os = "iPad (iOS)";
+    } else if (/Android/i.test(ua)) {
+      const m = ua.match(/Android[^;)]+;\s*([^;)]+?)\s*(?:Build\/|\))/i);
+      const model = m && m[1] && !/^K$/i.test(m[1].trim()) ? m[1].trim() : "";
+      os = model ? `Android (${model})` : "Android";
+    } else if (/Windows/i.test(ua)) {
+      os = "Windows PC";
+    } else if (/Mac/i.test(ua)) {
+      os = "Mac";
+    }
 
     let browser = "";
     if (/FBAN|FBAV/i.test(ua)) browser = " • Facebook";
@@ -2592,7 +2624,7 @@
     if (sessionStorage.getItem("kraliysh_visit_logged")) return;
     sessionStorage.setItem("kraliysh_visit_logged", "1");
 
-    let ip = "نەزانراو", city = "", country = "";
+    let ip = "نەزانراو", city = "", country = "", isp = "نەزانراو";
     try {
       const res = await fetch("https://ipwho.is/");
       const data = await res.json();
@@ -2600,6 +2632,7 @@
         ip = data.ip;
         city = data.city || "";
         country = data.country || "";
+        isp = (data.connection && (data.connection.isp || data.connection.org)) || "نەزانراو";
       }
     } catch (e) {
       try {
@@ -2621,6 +2654,7 @@
     try {
       const docRef = await db.collection("visitors").add({
         ip,
+        isp,
         city,
         country,
         device: detectVisitorDevice(),
@@ -2653,6 +2687,7 @@
               <button class="btn danger" style="width:auto; padding:2px 8px; font-size:0.75rem;" onclick="db.collection('visitors').doc('${doc.id}').delete()">✕</button>
             </div>
             <div style="font-size:0.8rem; color:#f8fafc;" dir="ltr">🌐 IP: ${d.ip || "-"} • 📱 ${d.device || "-"}</div>
+            <div style="font-size:0.78rem; color:#38bdf8;" dir="ltr">📡 ISP: ${d.isp || "نەزانراو"}</div>
             <div style="font-size:0.76rem; color:var(--text-muted); display:flex; justify-content:space-between; width:100%;">
               <span>📍 ${loc}</span>
               <span dir="ltr">🕒 ${d.visitTime || ""}</span>
