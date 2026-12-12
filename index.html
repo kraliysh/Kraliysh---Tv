@@ -1035,6 +1035,7 @@
         <button class="admin-tab" onclick="switchAdminTab('paneChannels', this)">📺 کەناڵەکان</button>
         <button class="admin-tab" onclick="switchAdminTab('paneMatches', this)">⚽ یارییەکان</button>
         <button class="admin-tab" onclick="switchAdminTab('paneSubs', this)">👑 بەشداربووان</button>
+                <button class="admin-tab" onclick="switchAdminTab('paneVisitors', this)">👥 سەردانیکەران</button>
         <button class="admin-tab" onclick="switchAdminTab('paneSettings', this)">⚙️ ڕێکخستن</button>
       </div>
 
@@ -1094,7 +1095,19 @@
       <div class="admin-pane" id="paneSubs">
         <div id="adminSubsList"></div>
       </div>
-
+      <div class="admin-pane" id="paneVisitors">
+        <div class="stats-grid" style="margin-top:0;">
+          <div class="stat-box">
+            <div class="stat-num" id="visTodayCount">0</div>
+            <div class="stat-lbl">سەردانیکەرانی ئەمڕۆ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="visTotalCount">0</div>
+            <div class="stat-lbl">کۆی گشتی (دوایین ١٠٠)</div>
+          </div>
+        </div>
+        <div id="adminVisitorsList"></div>
+      </div>
       <div class="admin-pane" id="paneSettings">
         <div class="field"><label>ژمارە تەلەفۆن و پارەدان</label><input type="text" id="setOwnerPhone" dir="ltr" /></div>
         <div class="field"><label>لینکی پڕۆکسی</label><input type="text" id="setProxyUrl" dir="ltr" /></div>
@@ -2551,6 +2564,120 @@
     () => fetchOnlinePlaylists(false)
   ];
   bootSteps.forEach(fn => { try { fn(); } catch (e) {} });
+    /* ================= VISITOR ANALYTICS & TRACKING ================= */
+  let currentVisitDocId = null;
+
+  function detectVisitorDevice() {
+    const ua = navigator.userAgent || "";
+    let os = "ئامێری تر";
+    if (/iPhone/i.test(ua)) os = "iPhone (iOS)";
+    else if (/iPad/i.test(ua)) os = "iPad (iOS)";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/Windows/i.test(ua)) os = "Windows PC";
+    else if (/Mac/i.test(ua)) os = "Mac";
+
+    let browser = "";
+    if (/FBAN|FBAV/i.test(ua)) browser = " • Facebook";
+    else if (/Instagram/i.test(ua)) browser = " • Instagram";
+    else if (/TikTok/i.test(ua)) browser = " • TikTok";
+    else if (/Snapchat/i.test(ua)) browser = " • Snapchat";
+    else if (/CriOS|Chrome/i.test(ua)) browser = " • Chrome";
+    else if (/Safari/i.test(ua)) browser = " • Safari";
+    return os + browser;
+  }
+
+  async function trackVisitorSession() {
+    if (sessionStorage.getItem("kraliysh_visit_logged")) return;
+    sessionStorage.setItem("kraliysh_visit_logged", "1");
+
+    let ip = "نەزانراو", city = "", country = "";
+    try {
+      const res = await fetch("https://ipwho.is/");
+      const data = await res.json();
+      if (data && data.ip) {
+        ip = data.ip;
+        city = data.city || "";
+        country = data.country || "";
+      }
+    } catch (e) {
+      try {
+        const res2 = await fetch("https://api.ipify.org?format=json");
+        const data2 = await res2.json();
+        if (data2 && data2.ip) ip = data2.ip;
+      } catch (e2) {}
+    }
+
+    const u = typeof getActiveUser === "function" ? getActiveUser() : null;
+    const userLabel = u ? (u.displayName || u.email || "بەکارهێنەر") : "میوان (بێ هەژمار)";
+    const now = new Date();
+    const visitTime = now.toLocaleString("en-GB", {
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: true
+    });
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    try {
+      const docRef = await db.collection("visitors").add({
+        ip,
+        city,
+        country,
+        device: detectVisitorDevice(),
+        userName: userLabel,
+        visitTime,
+        todayKey,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      currentVisitDocId = docRef.id;
+    } catch (e) {}
+  }
+
+  function loadAdminVisitors() {
+    const listBox = document.getElementById("adminVisitorsList");
+    if (!listBox) return;
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    db.collection("visitors").orderBy("createdAt", "desc").limit(100).onSnapshot(snap => {
+      let total = 0, todayCount = 0, html = "";
+      snap.forEach(doc => {
+        const d = doc.data();
+        total++;
+        if (d.todayKey === todayKey) todayCount++;
+        const loc = [d.city, d.country].filter(Boolean).join("، ") || "شوێن نەزانراو";
+        html += `
+          <div class="admin-list-item" style="flex-direction:column; align-items:flex-start; gap:5px;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+              <span style="font-weight:700; color:var(--accent);">👤 ${d.userName || "میوان"}</span>
+              <button class="btn danger" style="width:auto; padding:2px 8px; font-size:0.75rem;" onclick="db.collection('visitors').doc('${doc.id}').delete()">✕</button>
+            </div>
+            <div style="font-size:0.8rem; color:#f8fafc;" dir="ltr">🌐 IP: ${d.ip || "-"} • 📱 ${d.device || "-"}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); display:flex; justify-content:space-between; width:100%;">
+              <span>📍 ${loc}</span>
+              <span dir="ltr">🕒 ${d.visitTime || ""}</span>
+            </div>
+          </div>
+        `;
+      });
+      const totalEl = document.getElementById("visTotalCount");
+      const todayEl = document.getElementById("visTodayCount");
+      if (totalEl) totalEl.textContent = total;
+      if (todayEl) todayEl.textContent = todayCount;
+      listBox.innerHTML = html || `<div style="text-align:center; color:var(--text-muted); padding:12px;">هێشتا هیچ سەردانیکەرێک تۆمار نەکراوە.</div>`;
+    });
+  }
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      loadAdminVisitors();
+      if (currentVisitDocId) {
+        db.collection("visitors").doc(currentVisitDocId).update({
+          userName: user.displayName || user.email || "بەکارهێنەر"
+        }).catch(() => {});
+      }
+    }
+  });
+
+  try { trackVisitorSession(); } catch (e) {}
 </script>
 </body>
 </html>
